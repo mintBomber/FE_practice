@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FE合格ドリル — 基本情報技術者試験 学習アプリ</title>
+<style>
+:root{
+  --paper:#F7F7F2;
+  --card:#FFFFFF;
+  --ink:#22304A;
+  --ink-soft:#5A6478;
+  --line:#E3E4DC;
+  --accent:#3451B2;
+  --accent-soft:#EBEFFA;
+  --tech:#3451B2;
+  --mgmt:#8A6D1F;
+  --strat:#1F7A5C;
+  --kamokub:#8A3B5C;
+  --ok:#2E7D46;
+  --ok-bg:#EAF5EC;
+  --ng:#B3423A;
+  --ng-bg:#FBEDEC;
+  --radius:10px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px}
+body{
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic Medium","Noto Sans JP",Meiryo,sans-serif;
+  background:var(--paper);color:var(--ink);line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:980px;margin:0 auto;padding:0 16px 64px}
+
+/* ---------- header ---------- */
+header{
+  display:flex;align-items:baseline;gap:14px;
+  padding:22px 4px 14px;border-bottom:3px double var(--ink);
+  margin-bottom:22px;flex-wrap:wrap;
+}
+header h1{font-size:1.35rem;letter-spacing:.06em;cursor:pointer}
+header h1 .drill{color:var(--accent)}
+header .sub{font-size:.8rem;color:var(--ink-soft);letter-spacing:.12em}
+header nav{margin-left:auto;display:flex;gap:8px}
+header nav button{
+  font:inherit;font-size:.85rem;padding:6px 14px;border:1px solid var(--ink);
+  background:var(--card);color:var(--ink);border-radius:999px;cursor:pointer;
+}
+header nav button.active{background:var(--ink);color:#fff}
+header nav button:focus-visible,button:focus-visible,.choice:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* ---------- home ---------- */
+.hero{padding:8px 4px 20px}
+.hero .exam{font-size:.8rem;letter-spacing:.25em;color:var(--ink-soft)}
+.hero h2{font-size:1.7rem;line-height:1.4;margin:4px 0 10px}
+.hero p{color:var(--ink-soft);font-size:.95rem;max-width:640px}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:700px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;cursor:pointer;text-align:left;font:inherit;color:inherit;
+  border-left:6px solid var(--accent);transition:transform .12s ease, box-shadow .12s ease;
+}
+.mode-card:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(34,48,74,.10)}
+.mode-card .tag{font-size:.72rem;letter-spacing:.2em;color:var(--accent);font-weight:700}
+.mode-card h3{font-size:1.25rem;margin:6px 0 8px}
+.mode-card p{font-size:.88rem;color:var(--ink-soft)}
+.mode-card.quiz{border-left-color:var(--strat)}
+.mode-card.quiz .tag{color:var(--strat)}
+.stats{margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 18px;font-size:.85rem;color:var(--ink-soft)}
+.stats strong{color:var(--ink)}
+
+/* ---------- lecture ---------- */
+.lecture-wrap{display:grid;grid-template-columns:250px 1fr;gap:22px}
+@media(max-width:820px){.lecture-wrap{grid-template-columns:1fr}}
+.toc{align-self:start;position:sticky;top:12px}
+@media(max-width:820px){.toc{position:static}}
+.toc .toc-group{font-size:.7rem;letter-spacing:.22em;color:var(--ink-soft);margin:14px 0 6px;font-weight:700}
+.toc button{
+  display:flex;width:100%;text-align:left;font:inherit;font-size:.85rem;
+  background:none;border:none;border-left:4px solid transparent;
+  padding:7px 10px;cursor:pointer;color:var(--ink);gap:8px;align-items:baseline;border-radius:0 6px 6px 0;
+}
+.toc button .no{font-size:.7rem;font-weight:700;color:var(--ink-soft);min-width:2.2em}
+.toc button:hover{background:var(--accent-soft)}
+.toc button.active{border-left-color:var(--c,var(--accent));background:var(--card);font-weight:700}
+.toc button.active .no{color:var(--c,var(--accent))}
+.toc button.done .no::after{content:" ✓";color:var(--ok)}
+.chapter{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 34px;min-width:0}
+@media(max-width:600px){.chapter{padding:20px 16px}}
+.chapter .cat{font-size:.72rem;letter-spacing:.25em;font-weight:700;color:var(--c,var(--accent))}
+.chapter h2{font-size:1.45rem;margin:4px 0 4px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.chapter .lead{font-size:.9rem;color:var(--ink-soft);margin:10px 0 6px}
+.chapter h3{
+  font-size:1.05rem;margin:26px 0 10px;padding-left:12px;
+  border-left:5px solid var(--c,var(--accent));line-height:1.4;
+}
+.chapter p{font-size:.93rem;margin:0 0 10px}
+.chapter ul,.chapter ol{margin:0 0 12px 1.4em;font-size:.93rem}
+.chapter li{margin-bottom:4px}
+.chapter table{border-collapse:collapse;width:100%;font-size:.86rem;margin:8px 0 14px}
+.chapter th,.chapter td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.chapter th{background:var(--accent-soft);white-space:nowrap}
+.kw{font-weight:700;background:linear-gradient(transparent 68%, #F4E9B8 68%)}
+.formula{
+  font-family:"SFMono-Regular",Consolas,Menlo,monospace;font-size:.85rem;
+  background:#F2F3EE;border:1px solid var(--line);border-radius:6px;
+  padding:10px 14px;margin:8px 0 14px;overflow-x:auto;white-space:pre;
+}
+.point{
+  background:var(--accent-soft);border-left:5px solid var(--accent);
+  border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;font-size:.9rem;
+}
+.point .pt-label{font-size:.72rem;font-weight:700;letter-spacing:.2em;color:var(--accent);display:block;margin-bottom:4px}
+.chapter-nav{display:flex;justify-content:space-between;margin-top:28px;gap:10px;flex-wrap:wrap}
+.btn{
+  font:inherit;font-size:.9rem;padding:10px 22px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--ink);background:var(--card);color:var(--ink);
+}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+
+/* ---------- quiz ---------- */
+.quiz-shell{max-width:720px;margin:0 auto}
+.quiz-head{display:flex;align-items:center;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.quiz-head .qno{font-size:.85rem;font-weight:700;letter-spacing:.1em}
+.progress{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden;min-width:120px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
+.q-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px 28px}
+@media(max-width:600px){.q-card{padding:18px 14px}}
+.q-card .q-cat{font-size:.72rem;letter-spacing:.2em;font-weight:700;color:var(--ink-soft);margin-bottom:6px}
+.q-card .q-text{font-size:1.02rem;font-weight:700;line-height:1.7;margin-bottom:18px}
+.choice{
+  display:flex;width:100%;gap:12px;align-items:flex-start;text-align:left;font:inherit;font-size:.93rem;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:8px;
+  padding:12px 14px;margin-bottom:10px;cursor:pointer;color:var(--ink);line-height:1.6;
+}
+.choice .mark{
+  flex:none;width:1.7em;height:1.7em;border-radius:50%;border:1.5px solid var(--ink-soft);
+  display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:700;margin-top:1px;
+}
+.choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.choice:disabled{cursor:default}
+.choice.correct{border-color:var(--ok);background:var(--ok-bg)}
+.choice.correct .mark{border-color:var(--ok);background:var(--ok);color:#fff}
+.choice.wrong{border-color:var(--ng);background:var(--ng-bg)}
+.choice.wrong .mark{border-color:var(--ng);background:var(--ng);color:#fff}
+.choice.faded{opacity:.55}
+.verdict{font-weight:700;font-size:1rem;margin:6px 0 4px}
+.verdict.ok{color:var(--ok)}
+.verdict.ng{color:var(--ng)}
+.explain{
+  background:#F6F7F2;border:1px solid var(--line);border-radius:8px;
+  padding:14px 16px;font-size:.88rem;margin-top:8px;
+}
+.explain .ex-label{font-size:.7rem;font-weight:700;letter-spacing:.2em;color:var(--ink-soft);display:block;margin-bottom:4px}
+.cx-row{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line);line-height:1.6}
+.cx-row:first-of-type{border-top:none}
+.cx-row .cx-mark{flex:none;font-weight:700;width:1.4em;text-align:center;background:var(--paper);border:1px solid var(--line);border-radius:4px;font-size:.8rem}
+.cx-row .cx-sign{flex:none;font-weight:700;color:var(--ng)}
+.cx-row.ok .cx-sign{color:var(--ok)}
+.cx-row.ok{background:var(--ok-bg);border-radius:6px;padding-left:6px;padding-right:6px;border-top:none}
+.quiz-foot{display:flex;justify-content:flex-end;margin-top:16px}
+
+/* ---------- result ---------- */
+.result{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:34px;text-align:center}
+.result .score{font-size:3.4rem;font-weight:800;line-height:1.1}
+.result .score small{font-size:1.1rem;color:var(--ink-soft);font-weight:400}
+.result .grade{font-size:1.05rem;font-weight:700;margin:6px 0 4px}
+.result .msg{color:var(--ink-soft);font-size:.9rem;margin-bottom:18px}
+.review{margin-top:22px;text-align:left}
+.review h3{font-size:1rem;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.review-item{border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-bottom:10px;font-size:.87rem;background:var(--paper)}
+.review-item.wrong{border-left-color:var(--ng)}
+.review-item .ri-q{font-weight:700;margin-bottom:4px}
+.review-item .ri-a{margin-bottom:2px}
+.review-item .ri-a .lbl{font-size:.72rem;font-weight:700;letter-spacing:.15em;color:var(--ink-soft);margin-right:6px}
+.result-actions{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+
+.hidden{display:none}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 onclick="go('home')">FE合格<span class="drill">ドリル</span></h1>
+    <span class="sub">基本情報技術者試験(FE)対応 / 全知識オフライン内蔵</span>
+    <nav>
+      <button id="nav-home" onclick="go('home')">ホーム</button>
+      <button id="nav-lecture" onclick="go('lecture')">講義</button>
+      <button id="nav-quiz" onclick="go('quiz')">クイズ</button>
+    </nav>
+  </header>
+  <main id="screen"></main>
+</div>
+<script>
+// ============================================================
+// 講義データ(1/3): テクノロジ系 第1〜6章
+// ============================================================
+const LECTURES = [];
+
+LECTURES.push({
+id:"t1", cat:"tech", catLabel:"テクノロジ系", title:"基礎理論(離散数学・情報理論)",
+lead:"2進数の計算と論理演算は科目A・科目Bの両方を支える土台。基数変換・補数・シフト演算は手を動かして確実に。",
+sections:[
+{h:"基数変換(2進・8進・10進・16進)",b:`
+<p>コンピュータ内部の情報はすべて<span class="kw">2進数</span>で表現される。人間が扱いやすいように<span class="kw">16進数</span>(4ビットをひとまとめ)や8進数(3ビットをひとまとめ)も併用される。</p>
+<ul>
+<li><b>10進→2進:</b> 整数部は2で割った余りを下から並べる。小数部は2を掛けた整数部を上から並べる。</li>
+<li><b>2進→16進:</b> 小数点を基準に4ビットずつ区切り、各組を16進1桁に置き換える。</li>
+<li>例: 2進数 1101.101 = 8+4+1 + 0.5+0.125 = 10進数 <b>13.625</b> = 16進数 <b>D.A</b></li>
+</ul>
+<div class="point"><span class="pt-label">試験のポイント</span>「10進小数 0.1 は2進数では循環小数になり正確に表せない」→ 誤差の原因としてよく出題される。</div>`},
+{h:"負数の表現と補数",b:`
+<p>負数は一般に<span class="kw">2の補数</span>で表す。2の補数は「ビットを反転(1の補数)して1を加える」ことで得られ、減算を加算回路で実現できる。</p>
+<ul>
+<li>8ビットの2の補数表現の範囲: <b>−128 〜 +127</b>(nビットなら −2<sup>n−1</sup> 〜 2<sup>n−1</sup>−1)</li>
+<li>例: −5(8ビット)→ 5=00000101 → 反転 11111010 → +1 → <b>11111011</b></li>
+<li>最上位ビット(MSB)が1なら負数。</li>
+</ul>`},
+{h:"シフト演算",b:`
+<table>
+<tr><th>種類</th><th>動作</th><th>意味</th></tr>
+<tr><td>算術左シフト</td><td>nビット左へ。空きは0</td><td><b>2<sup>n</sup>倍</b>(あふれ=オーバーフローに注意)</td></tr>
+<tr><td>算術右シフト</td><td>nビット右へ。空きは<b>符号ビットと同じ値</b></td><td><b>2<sup>n</sup>で割る</b>(符号を保つ)</td></tr>
+<tr><td>論理シフト</td><td>空きは常に0</td><td>符号なしデータのビット操作</td></tr>
+</table>
+<p>「xを2ビット左シフトした値にxを加える」= 4x + x = <b>5倍</b>のような組合せ問題が頻出。</p>`},
+{h:"浮動小数点数と誤差",b:`
+<p>実数は <b>符号・指数部・仮数部</b> からなる浮動小数点形式(IEEE 754など)で表す。有限桁ゆえに誤差が生じる。</p>
+<table>
+<tr><th>誤差</th><th>内容</th></tr>
+<tr><td><span class="kw">丸め誤差</span></td><td>表現できる桁数を超えた部分を四捨五入・切捨てすることで生じる</td></tr>
+<tr><td><span class="kw">桁落ち</span></td><td>値がほぼ等しい数どうしの<b>減算</b>で有効桁数が急減する</td></tr>
+<tr><td><span class="kw">情報落ち</span></td><td>絶対値の大きな数と小さな数の<b>加減算</b>で、小さい数が反映されない</td></tr>
+<tr><td>打切り誤差</td><td>無限級数などの計算を途中で打ち切ることで生じる</td></tr>
+</table>`},
+{h:"論理演算とビット操作",b:`
+<table>
+<tr><th>演算</th><th>結果が1になる条件</th><th>ビット操作での用途</th></tr>
+<tr><td>AND(論理積)</td><td>両方が1</td><td>特定ビットの<b>取り出し(マスク)</b>・0クリア</td></tr>
+<tr><td>OR(論理和)</td><td>少なくとも一方が1</td><td>特定ビットを<b>1にセット</b></td></tr>
+<tr><td>XOR(排他的論理和)</td><td>両者が<b>異なる</b></td><td>特定ビットの<b>反転</b>。同じ値同士のXORは0</td></tr>
+<tr><td>NOT(否定)</td><td>入力が0</td><td>全ビット反転</td></tr>
+</table>
+<p><span class="kw">ド・モルガンの法則</span>: <span class="formula" style="display:inline;padding:2px 8px">NOT(A AND B) = NOT A OR NOT B / NOT(A OR B) = NOT A AND NOT B</span></p>`},
+{h:"確率・統計と情報量",b:`
+<ul>
+<li><b>順列</b> nPr = n!/(n−r)!、<b>組合せ</b> nCr = n!/(r!(n−r)!)</li>
+<li><b>期待値</b> = Σ(値 × その確率)。くじ・故障確率の問題で使う。</li>
+<li>正規分布・平均・分散・標準偏差、相関係数(−1〜+1)の意味を押さえる。</li>
+<li>nビットで表現できる情報は <b>2<sup>n</sup> 通り</b>。「x通りを区別するのに必要なビット数」→ 2<sup>n</sup> ≥ x となる最小のn。</li>
+</ul>`},
+{h:"BNFとオートマトン",b:`
+<p><span class="kw">BNF(バッカス・ナウア記法)</span>は言語の構文規則を定義する記法。「::=」は定義、「|」は選択を表し、再帰的な定義が可能。与えられた文字列が規則から導出できるかを問う問題が定番。</p>
+<p><span class="kw">有限オートマトン</span>は状態と入力による状態遷移で文字列を受理するモデル。状態遷移図・遷移表から「受理される入力列はどれか」を判定させる問題が出る。<span class="kw">逆ポーランド表記法(後置記法)</span>(例: A+B → AB+)はスタックとセットで頻出。</p>`}
+]});
+
+LECTURES.push({
+id:"t2", cat:"tech", catLabel:"テクノロジ系", title:"アルゴリズムとデータ構造",
+lead:"科目Bの中心テーマ。データ構造の性質と代表アルゴリズムの手順・計算量を、トレース(手作業実行)できるレベルまで理解する。",
+sections:[
+{h:"基本データ構造",b:`
+<table>
+<tr><th>構造</th><th>特徴</th></tr>
+<tr><td>配列</td><td>添字で直接アクセス O(1)。挿入・削除は要素の移動が必要</td></tr>
+<tr><td><span class="kw">リスト(連結リスト)</span></td><td>要素がポインタで連結。挿入・削除はポインタ付替えだけで済むが、探索は先頭から順にたどる</td></tr>
+<tr><td><span class="kw">スタック</span></td><td><b>LIFO(後入れ先出し)</b>。push/pop。関数呼出し・逆ポーランド記法の評価に使う</td></tr>
+<tr><td><span class="kw">キュー</span></td><td><b>FIFO(先入れ先出し)</b>。enqueue/dequeue。待ち行列・幅優先探索に使う</td></tr>
+<tr><td>木(ツリー)</td><td>階層構造。2分木、完全2分木、ヒープなど</td></tr>
+<tr><td><span class="kw">2分探索木</span></td><td>「左の子 < 親 < 右の子」。中間順(通りがけ順)でたどると昇順に取り出せる</td></tr>
+</table>
+<p>木のたどり方: <b>先行順(前順)</b>=親→左→右、<b>中間順</b>=左→親→右、<b>後行順</b>=左→右→親。</p>`},
+{h:"探索アルゴリズム",b:`
+<table>
+<tr><th>手法</th><th>前提</th><th>平均計算量</th><th>ポイント</th></tr>
+<tr><td>線形探索</td><td>なし</td><td>O(n)</td><td>先頭から順に比較。平均比較回数 ≈ (n+1)/2</td></tr>
+<tr><td><span class="kw">2分探索</span></td><td><b>整列済み</b></td><td>O(log n)</td><td>中央と比較して範囲を半分に絞る</td></tr>
+<tr><td><span class="kw">ハッシュ法</span></td><td>ハッシュ表</td><td>O(1)</td><td>キーから格納位置を計算。異なるキーが同じ位置になる<b>衝突(シノニム)</b>への対処(チェイン法・オープンアドレス法)が論点</td></tr>
+</table>`},
+{h:"整列(ソート)アルゴリズム",b:`
+<table>
+<tr><th>手法</th><th>考え方</th><th>平均計算量</th></tr>
+<tr><td>バブルソート(交換法)</td><td>隣り合う要素を比較して交換を繰り返す</td><td>O(n²)</td></tr>
+<tr><td>選択ソート</td><td>未整列部分から最小値を選び先頭と交換</td><td>O(n²)</td></tr>
+<tr><td>挿入ソート</td><td>整列済み部分の適切な位置に挿入。ほぼ整列済みなら速い</td><td>O(n²)</td></tr>
+<tr><td><span class="kw">クイックソート</span></td><td><b>基準値(ピボット)</b>より小さい群と大きい群に分割を再帰的に繰り返す</td><td>O(n log n)</td></tr>
+<tr><td><span class="kw">マージソート</span></td><td>分割して整列済みの列を併合(マージ)する</td><td>O(n log n)(常に)</td></tr>
+<tr><td>ヒープソート</td><td>ヒープ(親≧子の完全2分木)から最大値を取り出す操作を繰り返す</td><td>O(n log n)</td></tr>
+</table>
+<div class="point"><span class="pt-label">試験のポイント</span>「基準値で2分割を繰り返す」→クイックソート、「隣接交換」→バブルソート、のようにアルゴリズムの説明文から名称を選ばせる問題が定番。</div>`},
+{h:"計算量(オーダ)",b:`
+<p><span class="kw">O記法</span>はデータ量nに対する処理時間の増え方を表す。係数や低次の項は無視する。</p>
+<p>速い順: O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2<sup>n</sup>)</p>`},
+{h:"擬似言語(科目B対策)",b:`
+<p>科目Bでは<span class="kw">擬似言語</span>のプログラム読解が出題される。IPA公表の記法を押さえる。</p>
+<ul>
+<li>宣言: <b>整数型: x</b> / <b>整数型の配列: a</b>(配列の添字は<b>1から</b>始まるのが標準)</li>
+<li>代入: <b>x ← 1</b>、条件分岐: <b>if / elseif / else / endif</b></li>
+<li>繰返し: <b>while(条件)〜endwhile</b>、<b>for(iを1からnまで1ずつ増やす)〜endfor</b>、do〜while(後判定)</li>
+<li>関数: <b>○関数名(引数)</b> で定義、<b>return</b> で値を返す。</li>
+</ul>
+<div class="point"><span class="pt-label">攻略法</span>変数の値の変化を表にして1行ずつ<b>トレース</b>するのが王道。ループの「境界(最初と最後の周回)」と「終了条件が < か ≦ か」に注意する。再帰関数は呼出しの木を書いて追う。</div>`},
+{h:"再帰と代表的な応用",b:`
+<p><span class="kw">再帰</span>は関数が自分自身を呼び出す構造。階乗 n! = n × (n−1)!、フィボナッチ数列などが典型。終了条件(基底)が必ず必要。</p>
+<p>そのほか科目Bで問われやすいもの: 最大値・最小値探索、合計・平均、配列の要素の入替え(swap)、文字列操作、ビット操作、単方向リストの操作、2分探索のトレース。</p>`}
+]});
+
+LECTURES.push({
+id:"t3", cat:"tech", catLabel:"テクノロジ系", title:"コンピュータ構成要素",
+lead:"CPUの動作原理とメモリ階層。性能計算(クロック・MIPS・キャッシュ実効アクセス時間)は公式を使えるように。",
+sections:[
+{h:"CPUと命令実行サイクル",b:`
+<p>CPU(中央処理装置)は<b>制御装置</b>と<b>演算装置(ALU)</b>からなり、主記憶上のプログラムを順に実行する(プログラム内蔵方式・ノイマン型)。</p>
+<ol>
+<li><b>命令フェッチ:</b> <span class="kw">プログラムカウンタ</span>が示す番地から命令を取り出す(取り出し後、次の命令番地に更新)</li>
+<li><b>命令の解読:</b> 命令デコーダが命令部を解読</li>
+<li><b>実効アドレス計算・オペランド読出し</b></li>
+<li><b>命令実行:</b> 演算結果はアキュムレータ等のレジスタへ</li>
+</ol>
+<table>
+<tr><th>レジスタ</th><th>役割</th></tr>
+<tr><td>プログラムカウンタ</td><td><b>次に実行する命令のアドレス</b>を保持</td></tr>
+<tr><td>命令レジスタ</td><td>取り出した命令を保持</td></tr>
+<tr><td>アキュムレータ</td><td>演算対象・結果を保持</td></tr>
+<tr><td>汎用レジスタ</td><td>データ・アドレスの一時保持</td></tr>
+</table>`},
+{h:"アドレス指定方式",b:`
+<table>
+<tr><th>方式</th><th>実効アドレスの求め方</th></tr>
+<tr><td>即値アドレス指定</td><td>アドレス部の値<b>そのものがデータ</b></td></tr>
+<tr><td>直接アドレス指定</td><td>アドレス部の値がそのまま実効アドレス</td></tr>
+<tr><td><span class="kw">間接アドレス指定</span></td><td>アドレス部が示す番地の<b>中身</b>が実効アドレス</td></tr>
+<tr><td>指標(インデックス)アドレス指定</td><td>アドレス部+指標レジスタの値。配列アクセスに便利</td></tr>
+<tr><td>基底(ベース)アドレス指定</td><td>アドレス部+基底レジスタの値。プログラムの再配置に便利</td></tr>
+<tr><td>相対アドレス指定</td><td>アドレス部+プログラムカウンタの値</td></tr>
+</table>`},
+{h:"CPUの性能指標と高速化",b:`
+<div class="formula">クロック周波数 f [Hz] → 1クロック時間 = 1/f [秒]
+1命令の平均実行時間 = 平均クロック数(CPI) ÷ f
+MIPS = 100万命令/秒。「0.2マイクロ秒/命令」→ 1÷0.2μs = 5MIPS</div>
+<ul>
+<li><span class="kw">パイプライン</span>: 命令を段(ステージ)に分けて重ね合わせて実行。分岐命令で乱れる(ハザード)→ 分岐予測・投機実行で緩和。</li>
+<li><span class="kw">スーパースカラ</span>: パイプラインを複数持ち、複数命令を同時実行。</li>
+<li>マルチコア: 1チップに複数のコア。<b>RISC</b>=単純命令・固定長・ワイヤードロジック、<b>CISC</b>=高機能命令・マイクロプログラム制御。</li>
+<li><b>GPU</b>: 大量の単純演算の並列処理が得意。グラフィックスのほか機械学習にも利用。</li>
+</ul>`},
+{h:"メモリ階層とキャッシュ",b:`
+<p>レジスタ > <span class="kw">キャッシュメモリ(SRAM)</span> > 主記憶(<span class="kw">DRAM</span>) > SSD/HDD の順に高速・高価・小容量。CPUと主記憶の速度差を埋めるのがキャッシュ。</p>
+<div class="formula">実効アクセス時間 = キャッシュ時間 × ヒット率 + 主記憶時間 × (1 − ヒット率)</div>
+<ul>
+<li>SRAM: フリップフロップ構成、リフレッシュ不要、高速 → キャッシュ用</li>
+<li>DRAM: コンデンサ構成、<b>リフレッシュ必要</b>、安価・大容量 → 主記憶用</li>
+<li>書込み方式: ライトスルー(同時書込み)/ライトバック(追い出し時に書込み)</li>
+<li>ROM: 不揮発。<b>フラッシュメモリ</b>は電気的に書換え可能な不揮発メモリ(SSD・USBメモリ)。</li>
+</ul>`},
+{h:"入出力インタフェースと補助記憶",b:`
+<ul>
+<li><b>USB</b>: 最大127台をハブ経由で接続可能。バスパワー給電。<b>HDMI</b>: 映像・音声を1本で伝送。<b>Bluetooth</b>: 近距離無線。<b>NFC</b>: 10cm程度の近接通信(かざす)。</li>
+<li><b>HDD</b>: 磁気ディスク。アクセス時間 = シーク時間(位置決め)+回転待ち時間+データ転送時間。</li>
+<li><b>SSD</b>: フラッシュメモリ使用。高速・耐衝撃だが<b>書換え回数に上限</b>があり、書込みを分散する<span class="kw">ウェアレベリング</span>を行う。断片化解消(デフラグ)は不要かつ寿命を縮めるので行わない。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t4", cat:"tech", catLabel:"テクノロジ系", title:"システム構成要素",
+lead:"システム構成方式と信頼性・性能の計算。稼働率の直列・並列計算は必ず出ると思って準備する。",
+sections:[
+{h:"システム構成方式",b:`
+<table>
+<tr><th>方式</th><th>内容</th></tr>
+<tr><td><span class="kw">デュアルシステム</span></td><td>2系統で<b>同じ処理</b>を行い結果を照合。高信頼(例: 銀行勘定系)</td></tr>
+<tr><td><span class="kw">デュプレックスシステム</span></td><td>主系が処理し、従系は待機。<b>ホットスタンバイ</b>(即時切替)/コールドスタンバイ(障害後に起動)</td></tr>
+<tr><td>クラスタリング</td><td>複数サーバを束ねて1システムとして動作(HAクラスタ・負荷分散クラスタ)</td></tr>
+<tr><td>クライアントサーバ</td><td>機能をサーバとクライアントで分担。3層(プレゼンテーション/ファンクション/データ)構成</td></tr>
+<tr><td>ピアツーピア</td><td>対等なノード同士が直接通信</td></tr>
+<tr><td>シンクライアント</td><td>端末に最小機能のみ。データはサーバ側に置き情報漏えい対策になる</td></tr>
+</table>`},
+{h:"高信頼化設計の考え方",b:`
+<table>
+<tr><th>用語</th><th>意味</th></tr>
+<tr><td><span class="kw">フォールトトレランス</span></td><td>構成要素を冗長化し、故障しても機能を維持する</td></tr>
+<tr><td><span class="kw">フェールセーフ</span></td><td>故障時に<b>安全側</b>に動作(例: 信号機は故障したら赤)</td></tr>
+<tr><td><span class="kw">フェールソフト</span></td><td>故障部分を切り離し<b>機能を縮退</b>して継続(フォールバック)</td></tr>
+<tr><td><span class="kw">フールプルーフ</span></td><td>誤操作しても危険が生じない設計(例: 蓋を閉めないと動かない洗濯機)</td></tr>
+<tr><td>フェールオーバ</td><td>障害時に待機系へ自動的に切り替える</td></tr>
+</table>`},
+{h:"RAID",b:`
+<table>
+<tr><th>レベル</th><th>方式</th><th>特徴</th></tr>
+<tr><td>RAID0</td><td><span class="kw">ストライピング</span></td><td>複数台に分散書込み。高速化のみで<b>冗長性なし</b></td></tr>
+<tr><td>RAID1</td><td><span class="kw">ミラーリング</span></td><td>同じデータを2台に書く。容量効率50%</td></tr>
+<tr><td>RAID5</td><td>パリティ分散</td><td>パリティを全ディスクに分散。<b>1台故障まで</b>復元可能。n台中n−1台分の容量</td></tr>
+<tr><td>RAID6</td><td>二重パリティ</td><td><b>2台同時故障まで</b>復元可能</td></tr>
+</table>`},
+{h:"信頼性の評価(RASISと稼働率)",b:`
+<p><span class="kw">RASIS</span> = Reliability(信頼性)/ Availability(可用性)/ Serviceability(保守性)/ Integrity(保全性)/ Security(機密性)。</p>
+<div class="formula">MTBF = 平均故障間隔(動いている時間の平均)
+MTTR = 平均修理時間(直している時間の平均)
+稼働率 = MTBF ÷ (MTBF + MTTR)
+
+直列システム(全部動いて動作): 稼働率 = A × B
+並列システム(どれか動けば動作): 稼働率 = 1 − (1−A)(1−B)</div>
+<div class="point"><span class="pt-label">試験のポイント</span>並列は「1 −(全部壊れる確率)」。稼働率0.9の装置2台の並列 → 1 − 0.1×0.1 = <b>0.99</b>。直列と並列の組合せ構成の計算問題が頻出。</div>`},
+{h:"性能評価と仮想化",b:`
+<ul>
+<li><b>スループット</b>: 単位時間当たりの処理量。<b>レスポンスタイム</b>: 要求入力完了から応答開始まで。<b>ターンアラウンドタイム</b>: 依頼開始から結果受取完了まで。</li>
+<li><b>ベンチマーク</b>: 標準プログラムで性能を比較測定。</li>
+<li><span class="kw">仮想化</span>: 物理サーバ上に複数の仮想マシン(VM)を動かす。ハイパバイザ型・ホスト型。<b>ライブマイグレーション</b>=稼働中のVMを無停止で別サーバへ移動。</li>
+<li><span class="kw">コンテナ</span>: ゲストOSを持たず、ホストOSのカーネルを共有して隔離実行(Dockerなど)。VMより軽量・高速起動。</li>
+<li>スケールアップ=1台の性能強化、<b>スケールアウト</b>=台数を増やして処理能力向上。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t5", cat:"tech", catLabel:"テクノロジ系", title:"ソフトウェア(OS・ファイル・OSS)",
+lead:"OSの資源管理の仕組み。タスク管理・仮想記憶・ページングは計算問題も含めて頻出領域。",
+sections:[
+{h:"OSの役割とタスク管理",b:`
+<p>OSはハードウェアを抽象化し、CPU・メモリ・ファイル・入出力・利用者を管理する基本ソフトウェア。</p>
+<ul>
+<li>タスク(プロセス)は<b>実行可能状態 → 実行状態 → 待ち状態</b>を遷移する。CPU割当てで「実行」、入出力待ちで「待ち」、入出力完了で「実行可能」に戻る。</li>
+<li><span class="kw">マルチプログラミング</span>: CPUの遊休時間(入出力待ちなど)に別タスクを実行し、CPU利用率を上げる。</li>
+<li>スケジューリング方式: 到着順、優先度順、<b>ラウンドロビン</b>(一定時間ずつ順番に割当て)。</li>
+<li><span class="kw">割込み</span>: 外部割込み(入出力完了、タイマ、機械チェック)と内部割込み(プログラム割込み: ゼロ除算・オーバーフロー、SVC割込み)。</li>
+<li>排他制御にはセマフォなどを使う。互いに資源を待ち合って止まる状態が<span class="kw">デッドロック</span>。</li>
+</ul>`},
+{h:"記憶管理と仮想記憶",b:`
+<ul>
+<li><span class="kw">仮想記憶</span>: 主記憶より大きなアドレス空間をディスクを併用して提供する。プログラムを固定長の<b>ページ</b>に分割して管理(ページング方式)。</li>
+<li>必要なページが主記憶にない状態=<span class="kw">ページフォールト</span>。ディスクとの入替え(ページイン/ページアウト)が発生。</li>
+<li>置換えアルゴリズム: <b>FIFO</b>(最も古くから居るページを追い出す)、<b>LRU</b>(最も長く参照されていないページを追い出す)。トレース問題が頻出。</li>
+<li>主記憶不足でページ入替えが多発し性能が急低下する現象=<span class="kw">スラッシング</span>。</li>
+<li>フラグメンテーション(断片化)への対処=メモリコンパクション。ガーベジコレクション=不要になった領域を自動回収(Javaなど)。</li>
+</ul>`},
+{h:"ファイル管理",b:`
+<ul>
+<li>ディレクトリは階層構造。<b>絶対パス</b>=ルートから記述、<b>相対パス</b>=カレントディレクトリから記述(「.」=カレント、「..」=1つ上)。</li>
+<li>バックアップ: <b>フルバックアップ</b>+<b>差分</b>(フル以降の変更全部/復元が速い)or<b>増分</b>(前回バックアップ以降の変更のみ/バックアップが速いが復元に全世代必要)。</li>
+</ul>`},
+{h:"言語処理系と開発ツール",b:`
+<table>
+<tr><th>用語</th><th>内容</th></tr>
+<tr><td><span class="kw">コンパイラ</span></td><td>ソース全体を機械語に一括翻訳(字句解析→構文解析→意味解析→最適化→コード生成)</td></tr>
+<tr><td><span class="kw">インタプリタ</span></td><td>1文ずつ解釈しながら実行(Pythonなど)</td></tr>
+<tr><td>リンカ</td><td>複数の目的プログラムやライブラリを結合し実行形式を作る</td></tr>
+<tr><td>ローダ</td><td>実行プログラムを主記憶に配置する</td></tr>
+<tr><td>デバッガ</td><td>ブレークポイント設定などで誤り(バグ)発見を支援</td></tr>
+</table>`},
+{h:"OSS(オープンソースソフトウェア)",b:`
+<ul>
+<li>OSSの定義(OSI): ソースコードの公開、<b>再頒布の自由</b>、派生物の許可、利用分野・個人・団体を差別しない、など。<b>「無保証」が原則だが商用利用は可能</b>。</li>
+<li>ライセンス: <span class="kw">GPL</span>は<b>コピーレフト</b>(派生物にも同じライセンスでのソース公開義務)。BSD・MIT・Apacheは公開義務が緩い。</li>
+<li>代表例: Linux(OS)、Apache HTTP Server(Web)、MySQL・PostgreSQL(DB)、Firefox(ブラウザ)、Python(言語)。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t6", cat:"tech", catLabel:"テクノロジ系", title:"ハードウェア(論理回路・組込み)",
+lead:"論理回路は真理値表を書けば必ず解ける。組込みシステムはIoTと絡めた出題が増加中。",
+sections:[
+{h:"基本論理回路と真理値表",b:`
+<table>
+<tr><th>ゲート</th><th>出力が1になる条件</th></tr>
+<tr><td>AND</td><td>入力が両方1</td></tr>
+<tr><td>OR</td><td>入力の少なくとも一方が1</td></tr>
+<tr><td>NOT</td><td>入力が0</td></tr>
+<tr><td>NAND</td><td>ANDの否定(両方1のときだけ0)。NANDだけで全回路を構成できる</td></tr>
+<tr><td>NOR</td><td>ORの否定</td></tr>
+<tr><td><span class="kw">XOR</span></td><td>入力が<b>互いに異なる</b>とき1</td></tr>
+</table>
+<div class="point"><span class="pt-label">試験のポイント</span>回路図の問題は、入力(0,0)(0,1)(1,0)(1,1)の4パターンで真理値表を作り、選択肢と突き合わせるのが確実。</div>`},
+{h:"組合せ回路と順序回路",b:`
+<ul>
+<li><span class="kw">半加算器</span>: 1桁の2進加算。和=XOR、桁上り=AND。<span class="kw">全加算器</span>は下位からの桁上りも含めて加算(半加算器2個+OR)。</li>
+<li><span class="kw">フリップフロップ</span>: 1ビットを<b>記憶</b>できる順序回路。SRAMの構成要素。</li>
+<li>その他: マルチプレクサ(複数入力から1つを選択)、デコーダ。</li>
+</ul>`},
+{h:"組込みシステムとセンサ・アクチュエータ",b:`
+<ul>
+<li><span class="kw">組込みシステム</span>: 機器に内蔵された制御用コンピュータ。リアルタイムOS(RTOS)は処理の<b>即時性(デッドライン)</b>を重視。</li>
+<li><span class="kw">センサ</span>=物理量を電気信号に変換(温度・加速度・ジャイロ・光)。<span class="kw">アクチュエータ</span>=電気信号を機械的動作に変換(モータなど)。</li>
+<li>A/D変換: アナログ→デジタル。<b>標本化(サンプリング)→量子化→符号化</b>の順。</li>
+<li>PWM制御: パルス幅でモータ出力などを調整。ワンチップマイコン: CPU・メモリ・入出力を1チップ化。</li>
+<li>FPGA: 購入後に利用者が論理回路を書き換えられるLSI。</li>
+<li>低消費電力化: 使わない回路のクロック停止・電源遮断(パワーゲーティング)。</li>
+</ul>`}
+]});
+</script>
+<script>
+// ============================================================
+// 講義データ(2/3): テクノロジ系 第7〜11章
+// ============================================================
+LECTURES.push({
+id:"t7", cat:"tech", catLabel:"テクノロジ系", title:"ヒューマンインタフェースとマルチメディア",
+lead:"UI設計の考え方と、画像・音声・動画のファイル形式/データ量計算を押さえる。",
+sections:[
+{h:"インタフェース設計",b:`
+<ul>
+<li>GUI部品: <b>ラジオボタン</b>=択一選択、<b>チェックボックス</b>=複数選択可、プルダウンメニュー、テキストボックス。</li>
+<li><span class="kw">ユーザビリティ</span>: 有効性・効率・満足度で表される「使いやすさ」。<span class="kw">アクセシビリティ</span>: 高齢者・障害者を含む誰もが利用できること(Webでは代替テキストの付与など)。</li>
+<li><span class="kw">ユニバーサルデザイン</span>: 最初から万人向けに設計する考え方。色だけに頼らない配色(カラーユニバーサルデザイン)。</li>
+<li>Webデザイン: スタイルはCSSで統一。<b>レスポンシブデザイン</b>=1つのHTMLで画面幅に応じ表示を最適化。モバイルファースト。</li>
+<li>人間中心設計、ペルソナ法、プロトタイピングによる早期のユーザ評価。</li>
+</ul>`},
+{h:"マルチメディアのファイル形式",b:`
+<table>
+<tr><th>種類</th><th>形式</th><th>特徴</th></tr>
+<tr><td rowspan="4">画像</td><td><span class="kw">JPEG</span></td><td>写真向き。<b>非可逆圧縮</b>(元に戻せない)</td></tr>
+<tr><td><span class="kw">PNG</span></td><td><b>可逆圧縮</b>。透過をサポート</td></tr>
+<tr><td>GIF</td><td>256色。簡易アニメーション可</td></tr>
+<tr><td>SVG</td><td><b>ベクタ形式</b>(拡大しても劣化しない)。XMLベース</td></tr>
+<tr><td>音声</td><td>MP3 / AAC</td><td>非可逆圧縮音声。MIDIは演奏データ(音そのものではない)</td></tr>
+<tr><td>動画</td><td>MPEG-4(H.264等)</td><td>動画圧縮の標準規格</td></tr>
+<tr><td>文書</td><td>PDF</td><td>環境に依存せずレイアウトを再現</td></tr>
+</table>
+<p>ラスタ(ビットマップ)形式=画素の集まりで拡大するとギザギザになる。ベクタ形式=数式表現。</p>`},
+{h:"色とデータ量の計算",b:`
+<ul>
+<li>光の3原色 <b>RGB</b>(加法混色: 重ねると白)、印刷は <b>CMYK</b>(減法混色)。</li>
+<li>24ビットフルカラー = 各色8ビット×3 = 約1677万色。</li>
+</ul>
+<div class="formula">画像データ量 = 横画素数 × 縦画素数 × 1画素のバイト数
+例: 1,000×800画素・24ビット色 = 1000×800×3B = 2.4MB(非圧縮)
+音声データ量 = 標本化周波数 × 量子化ビット数 × チャネル数 × 秒数 ÷ 8 [バイト]</div>
+<ul>
+<li><span class="kw">標本化定理</span>: 元信号の最高周波数の<b>2倍以上</b>の周波数で標本化すれば元の信号を再現できる(CDが44.1kHzなのは可聴域約20kHzの2倍以上)。</li>
+<li>CG用語: レンダリング(数値データから画像生成)、モーフィング(2画像間を滑らかに変形)、アンチエイリアシング(輪郭のギザギザ軽減)。</li>
+<li>VR=仮想現実、<b>AR=拡張現実(実世界にデジタル情報を重ねる)</b>、MR=複合現実。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t8", cat:"tech", catLabel:"テクノロジ系", title:"データベース",
+lead:"正規化とSQLはFEの2大頻出。SELECT文の基本構文と結合・集計は書けるレベルを目指す。",
+sections:[
+{h:"関係データベースの基礎",b:`
+<ul>
+<li>データを2次元の<b>表(テーブル)</b>で管理。行=レコード(組)、列=フィールド(属性)。</li>
+<li><span class="kw">主キー</span>: 行を一意に識別する列(の組)。<b>NULL不可・重複不可</b>。</li>
+<li><span class="kw">外部キー</span>: 他の表の主キーを参照する列。<b>参照制約</b>により存在しない値の登録や参照されている行の削除を防ぐ。</li>
+<li>E-R図: 実体(Entity)と関連(Relationship)でデータ構造をモデル化。1対多などの多重度を表す。</li>
+<li>関係演算: <b>選択</b>=行の抽出、<b>射影</b>=列の抽出、<b>結合</b>=複数表を共通列で連結。</li>
+<li>3層スキーマ: 外部スキーマ(ビュー)/概念スキーマ(論理設計)/内部スキーマ(物理格納)。インデックス(索引)は検索を高速化するが更新は遅くなる。</li>
+</ul>`},
+{h:"正規化",b:`
+<p><span class="kw">正規化</span>はデータの<b>重複を排除し、更新時の矛盾(更新時異状)を防ぐ</b>ためにテーブルを分割する作業。</p>
+<table>
+<tr><th>段階</th><th>条件</th></tr>
+<tr><td>第1正規形</td><td>繰返し項目を排除(1マス1値)</td></tr>
+<tr><td>第2正規形</td><td>主キーの<b>一部</b>にだけ従属する列を分離(部分関数従属の排除)</td></tr>
+<tr><td>第3正規形</td><td>主キー以外の列に従属する列を分離(推移的関数従属の排除)</td></tr>
+</table>
+<div class="point"><span class="pt-label">試験のポイント</span>「注文表に商品名と単価が入っている」→ 商品番号→商品名の従属を分離して商品表を作る、という典型パターンで理解する。</div>`},
+{h:"SQL(データ操作)",b:`
+<div class="formula">SELECT 列名 FROM 表名
+ WHERE 条件            -- 行の絞込み
+ GROUP BY 列名          -- グループ化
+ HAVING グループへの条件  -- 集計結果の絞込み
+ ORDER BY 列名 [DESC]   -- 並べ替え(DESC=降順)</div>
+<ul>
+<li>条件: =, <>, BETWEEN a AND b, IN(...), <b>LIKE '田%'</b>(%=任意の文字列、_=任意の1文字)、IS NULL。</li>
+<li><span class="kw">集計関数</span>: COUNT / SUM / AVG / MAX / MIN。<b>WHEREは行の条件、HAVINGは集計後の条件</b>。</li>
+<li>結合: <b>内部結合(INNER JOIN)</b>=両表で一致する行のみ。<b>外部結合(LEFT OUTER JOIN)</b>=一致しない側はNULLで残す。</li>
+<li>副問合せ: WHERE 列 IN (SELECT ...)。EXISTS も出題される。</li>
+<li>更新系: INSERT INTO / UPDATE 〜 SET / DELETE FROM。定義系: CREATE TABLE(DDL)。GRANT=アクセス権付与。</li>
+<li>ビュー: 実体を持たない仮想的な表。</li>
+</ul>`},
+{h:"トランザクション管理",b:`
+<p><span class="kw">トランザクション</span>=一体不可分な処理単位。満たすべき性質が<span class="kw">ACID特性</span>。</p>
+<table>
+<tr><th>性質</th><th>意味</th></tr>
+<tr><td>Atomicity(原子性)</td><td>全部実行されるか、全く実行されないかのどちらか</td></tr>
+<tr><td>Consistency(一貫性)</td><td>実行後もデータの整合性が保たれる</td></tr>
+<tr><td>Isolation(独立性)</td><td>並行実行しても互いに干渉しない</td></tr>
+<tr><td>Durability(耐久性)</td><td>完了した結果は障害でも失われない</td></tr>
+</table>
+<ul>
+<li><span class="kw">排他制御</span>: 共有ロック(読取り同士は共存可)と占有ロック。互いのロック解除を待ち合う=<b>デッドロック</b>。</li>
+<li>障害回復: 更新前後の情報を<b>ログ(ジャーナル)</b>に記録。<b>ロールバック</b>=更新前ログで取消し(トランザクション障害)。<b>ロールフォワード</b>=バックアップ+更新後ログで再現(媒体障害)。コミット=確定。</li>
+<li>2相コミット: 分散データベースで全サイトの合意を取って確定する方式。</li>
+<li><span class="kw">NoSQL</span>: キーバリュー型・ドキュメント型など非関係型DB。ビッグデータに適する。データウェアハウス=分析用に時系列で蓄積したDB。データマイニング=大量データから規則性を発見。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t9", cat:"tech", catLabel:"テクノロジ系", title:"ネットワーク",
+lead:"TCP/IPの階層とIPアドレスの仕組みが核。プロトコル名と役割の対応は暗記必須。",
+sections:[
+{h:"ネットワークの階層モデル",b:`
+<table>
+<tr><th>TCP/IP階層</th><th>主なプロトコル</th><th>中継機器</th></tr>
+<tr><td>アプリケーション層</td><td>HTTP, DNS, SMTP, FTP...</td><td>ゲートウェイ</td></tr>
+<tr><td>トランスポート層</td><td><b>TCP / UDP</b>(ポート番号で通信先アプリを識別)</td><td>—</td></tr>
+<tr><td>インターネット層</td><td><b>IP</b>(IPアドレスで経路制御)</td><td><span class="kw">ルータ</span>・L3スイッチ</td></tr>
+<tr><td>ネットワークインタフェース層</td><td>イーサネット(<b>MACアドレス</b>)</td><td>ブリッジ・<span class="kw">スイッチングハブ(L2)</span>/リピータハブ(物理層)</td></tr>
+</table>
+<ul>
+<li><b>TCP</b>: コネクション型。順序制御・再送で信頼性を保証。<b>UDP</b>: コネクションレスで高速・低遅延(動画配信・DNS・VoIP)。</li>
+<li>MACアドレス=機器固有の48ビット。ARP=IPアドレスからMACアドレスを求めるプロトコル。</li>
+</ul>`},
+{h:"IPアドレスとサブネット",b:`
+<ul>
+<li><b>IPv4</b>=32ビット(8ビット×4のドット記法)。<b>IPv6</b>=128ビット(アドレス枯渇対策、IPsec標準対応)。</li>
+<li><span class="kw">サブネットマスク</span>: 上位の<b>ネットワーク部</b>と下位の<b>ホスト部</b>の境界を示す。/26 のようなCIDR表記も同義。</li>
+<li>ホスト部が<b>全ビット0=ネットワークアドレス</b>、<b>全ビット1=ブロードキャストアドレス</b>で機器には割当て不可。/24のとき割当て可能ホスト数=2<sup>8</sup>−2=<b>254</b>。</li>
+<li>プライベートIPアドレス(10.x、172.16〜31.x、192.168.x)は組織内用。インターネットへは<span class="kw">NAT/NAPT</span>でグローバルIPに変換(NAPTはポート番号併用で複数台が1つのグローバルIPを共有)。</li>
+<li><b>DHCP</b>: IPアドレスなどの設定を自動配布。<b>DNS</b>: ドメイン名⇔IPアドレスの変換。</li>
+</ul>`},
+{h:"主要プロトコルとポート番号",b:`
+<table>
+<tr><th>プロトコル</th><th>役割</th><th>ポート</th></tr>
+<tr><td>HTTP / <span class="kw">HTTPS</span></td><td>Web閲覧(HTTPSはTLSで暗号化)</td><td>80 / 443</td></tr>
+<tr><td><span class="kw">SMTP</span></td><td>メール<b>送信</b>・サーバ間転送</td><td>25</td></tr>
+<tr><td><span class="kw">POP3</span></td><td>メール受信(端末にダウンロード)</td><td>110</td></tr>
+<tr><td><span class="kw">IMAP</span></td><td>メール受信(サーバ上で管理・複数端末向き)</td><td>143</td></tr>
+<tr><td>FTP</td><td>ファイル転送</td><td>20/21</td></tr>
+<tr><td>SSH</td><td>暗号化された遠隔ログイン</td><td>22</td></tr>
+<tr><td>NTP</td><td>時刻同期</td><td>123</td></tr>
+</table>
+<p>MIME=メールで画像などを扱う拡張。cookie=WebサーバがブラウザにデータIDを保存させる仕組み(セッション管理)。</p>`},
+{h:"無線LANと伝送計算",b:`
+<ul>
+<li>無線LAN(IEEE 802.11、Wi-Fi)。ネットワーク識別子=<span class="kw">ESSID</span>。暗号化は<b>WPA2/WPA3</b>を使用(WEPは脆弱で使用不可)。</li>
+<li>MACアドレスフィルタリングやESSIDステルスは補助的対策(なりすまし可能)。</li>
+<li>LPWA: IoT向けの低消費電力・長距離無線。5G: 高速大容量・低遅延・多数同時接続。</li>
+</ul>
+<div class="formula">伝送時間 = データ量 ÷ (回線速度 × 回線利用率)
+例: 100Mビット/秒・利用率50%で 1Gバイト(=8Gビット)
+→ 8,000Mビット ÷ 50Mビット/秒 = 160秒</div>
+<div class="point"><span class="pt-label">試験のポイント</span>バイト⇔ビットの換算(×8)を忘れないこと。M(10<sup>6</sup>)とG(10<sup>9</sup>)の単位合わせも定番の引っかけ。</div>`}
+]});
+
+LECTURES.push({
+id:"t10", cat:"tech", catLabel:"テクノロジ系", title:"情報セキュリティ",
+lead:"FE最重要分野。科目Aで多数出題され、科目Bでも約4割がセキュリティ。攻撃手法と暗号・認証の仕組みを体系的に。",
+sections:[
+{h:"情報セキュリティの3要素(CIA)+α",b:`
+<table>
+<tr><th>要素</th><th>意味</th><th>対策例</th></tr>
+<tr><td><span class="kw">機密性</span>(Confidentiality)</td><td>許可された者だけがアクセスできる</td><td>暗号化、アクセス制御</td></tr>
+<tr><td><span class="kw">完全性</span>(Integrity)</td><td>改ざん・破壊されていない</td><td>デジタル署名、ハッシュ</td></tr>
+<tr><td><span class="kw">可用性</span>(Availability)</td><td>必要なとき使える</td><td>冗長化、バックアップ</td></tr>
+</table>
+<p>追加の4要素: 真正性・責任追跡性・否認防止・信頼性。</p>
+<p><b>リスクマネジメント</b>: リスクアセスメント(特定→分析→評価)の後、リスク対応を選ぶ。<span class="kw">リスク低減</span>(対策で減らす)/<span class="kw">回避</span>(原因を除去)/<span class="kw">移転</span>(保険・委託)/<span class="kw">受容</span>(そのまま受け入れる)。ISMS(情報セキュリティマネジメントシステム)はPDCAで継続的改善。情報セキュリティポリシは基本方針・対策基準・実施手順の階層。</p>`},
+{h:"マルウェアと攻撃手法",b:`
+<table>
+<tr><th>攻撃・マルウェア</th><th>内容</th></tr>
+<tr><td><span class="kw">ランサムウェア</span></td><td>ファイルを暗号化し復元と引換えに金銭要求</td></tr>
+<tr><td>トロイの木馬</td><td>有用なソフトを装い不正動作。自己増殖しない</td></tr>
+<tr><td>ワーム</td><td>ネットワーク経由で<b>自己増殖</b></td></tr>
+<tr><td>ボット</td><td>感染PCを外部から遠隔操作(C&Cサーバが指令)</td></tr>
+<tr><td>スパイウェア / キーロガー</td><td>情報を密かに収集・キー入力を記録</td></tr>
+<tr><td><span class="kw">フィッシング</span></td><td>偽サイト・偽メールでID/パスワード等を詐取</td></tr>
+<tr><td><span class="kw">標的型攻撃</span></td><td>特定組織を狙い業務を装ったメールなどで侵入(APT)</td></tr>
+<tr><td><span class="kw">SQLインジェクション</span></td><td>入力欄に不正なSQLを注入しDBを不正操作。対策=プレースホルダ・エスケープ</td></tr>
+<tr><td><span class="kw">クロスサイトスクリプティング(XSS)</span></td><td>脆弱なサイトに悪意のスクリプトを埋め込み利用者のブラウザで実行させる</td></tr>
+<tr><td>CSRF</td><td>ログイン中の利用者に意図しないリクエストを送信させる</td></tr>
+<tr><td><span class="kw">DoS / DDoS</span></td><td>大量アクセスでサービスを妨害(DDoSは多数の踏み台から)</td></tr>
+<tr><td>ブルートフォース攻撃</td><td>パスワードを総当たりで試行。<b>リバースブルートフォース</b>=パスワード固定でIDを総当たり</td></tr>
+<tr><td><span class="kw">パスワードリスト攻撃</span></td><td>他サイトから流出したID/パスワードの組を使い回しを狙って試す</td></tr>
+<tr><td>中間者攻撃(MITM)</td><td>通信の間に割り込み盗聴・改ざん</td></tr>
+<tr><td>ゼロデイ攻撃</td><td>修正プログラム提供<b>前</b>の脆弱性を突く</td></tr>
+<tr><td><span class="kw">ソーシャルエンジニアリング</span></td><td>技術によらず人の心理・行動の隙を突く(なりすまし電話、肩越しの盗み見=ショルダハッキング、ごみ漁り)</td></tr>
+</table>`},
+{h:"暗号技術",b:`
+<table>
+<tr><th>方式</th><th>鍵</th><th>特徴</th><th>代表</th></tr>
+<tr><td><span class="kw">共通鍵暗号</span></td><td>暗号化と復号で<b>同じ鍵</b></td><td>高速。相手ごとに鍵が必要で鍵配送が課題。n人で n(n−1)/2 個</td><td>AES</td></tr>
+<tr><td><span class="kw">公開鍵暗号</span></td><td>公開鍵と秘密鍵のペア</td><td><b>受信者の公開鍵で暗号化し、受信者の秘密鍵で復号</b>。低速</td><td>RSA、楕円曲線</td></tr>
+<tr><td>ハイブリッド暗号</td><td>併用</td><td>データは共通鍵で、その共通鍵を公開鍵暗号で受け渡す(TLSの方式)</td><td>TLS</td></tr>
+</table>
+<ul>
+<li><span class="kw">ハッシュ関数</span>(SHA-256など): 任意長データから固定長の値を生成。<b>一方向性</b>(元に戻せない)・<b>衝突困難性</b>。改ざん検知やパスワード保存に利用(ソルト付加)。</li>
+</ul>`},
+{h:"デジタル署名とPKI",b:`
+<ul>
+<li><span class="kw">デジタル署名</span>: 送信者がメッセージのハッシュ値を<b>送信者の秘密鍵</b>で暗号化。受信者は<b>送信者の公開鍵</b>で検証 → <b>改ざん検知</b>と<b>本人確認(否認防止)</b>ができる。※盗聴防止(機密性)は保証しない。</li>
+<li><span class="kw">PKI(公開鍵基盤)</span>: 公開鍵が本人のものであることを<b>認証局(CA)</b>がデジタル証明書で保証。失効した証明書はCRLで公開。</li>
+<li>TLS(SSL): サーバ証明書でサーバの真正性を確認し、通信を暗号化(https)。</li>
+<li>タイムスタンプ: その時刻にデータが存在し、以後改ざんされていないことを証明。</li>
+</ul>`},
+{h:"認証技術",b:`
+<ul>
+<li>認証の3要素: <b>知識</b>(パスワード)・<b>所持</b>(ICカード、スマホ)・<b>生体</b>(指紋・顔・静脈)。2つ以上の組合せ=<span class="kw">多要素認証</span>。</li>
+<li>ワンタイムパスワード、CAPTCHA(人間とボットの識別)、シングルサインオン(1回の認証で複数サービス利用)。</li>
+<li>生体認証の指標: <b>本人拒否率(FRR)</b>と<b>他人受入率(FAR)</b>はトレードオフ。</li>
+<li>リスクベース認証: 普段と異なる環境からのアクセス時のみ追加認証。</li>
+</ul>`},
+{h:"セキュリティ対策技術",b:`
+<table>
+<tr><th>対策</th><th>内容</th></tr>
+<tr><td><span class="kw">ファイアウォール</span></td><td>パケットのIPアドレス・ポート番号で通過可否を制御(パケットフィルタリング)</td></tr>
+<tr><td><span class="kw">DMZ</span></td><td>外部公開サーバ(Web・メール)を置く、内部LANとインターネットの中間区域</td></tr>
+<tr><td><span class="kw">IDS / IPS</span></td><td>侵入を検知(IDS)/検知して自動遮断(IPS)</td></tr>
+<tr><td><span class="kw">WAF</span></td><td>Webアプリへの攻撃(SQLインジェクション等)を通信内容から検知・遮断</td></tr>
+<tr><td>プロキシサーバ</td><td>内部PCの代理でWebアクセス。URLフィルタリング</td></tr>
+<tr><td>VPN</td><td>公衆網上に暗号化された仮想専用線(IPsec、TLS)</td></tr>
+<tr><td>検疫ネットワーク</td><td>持込みPCを検査してから社内LANに接続</td></tr>
+<tr><td>SIEM</td><td>各機器のログを一元収集・分析し脅威を検知</td></tr>
+</table>
+<ul>
+<li>組織体制: <span class="kw">CSIRT</span>=セキュリティインシデント対応チーム。SOC=常時監視組織。</li>
+<li>基本対策: OS・ソフトの<b>修正プログラム(パッチ)適用</b>、ウイルス定義ファイル更新、最小権限の原則、アクセスログの取得と監視。耐タンパ性=内部解析への耐性。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"t11", cat:"tech", catLabel:"テクノロジ系", title:"システム開発技術",
+lead:"開発プロセスの流れと各工程の成果物、テスト技法、アジャイルの用語を整理する。",
+sections:[
+{h:"開発プロセスと工程",b:`
+<p>基本的な流れ: <b>要件定義 → 外部設計(システム方式設計) → 内部設計(ソフトウェア方式・詳細設計) → プログラミング → テスト → 受入れ → 運用・保守</b>。</p>
+<table>
+<tr><th>モデル</th><th>特徴</th></tr>
+<tr><td><span class="kw">ウォータフォール</span></td><td>工程を順番に進める。後戻りが困難。大規模向き</td></tr>
+<tr><td>プロトタイピング</td><td>試作品を早期に作り利用者の確認を得て手戻りを防ぐ</td></tr>
+<tr><td>スパイラル</td><td>サブシステムごとに設計→開発→評価を繰り返して拡大</td></tr>
+<tr><td><span class="kw">アジャイル</span></td><td>短い反復(イテレーション)で動くソフトウェアを頻繁にリリースし、変化に対応</td></tr>
+</table>
+<ul>
+<li>共通フレーム(SLCP): 発注者と受注者の間で用語・作業範囲を共通化する枠組み。</li>
+<li>リバースエンジニアリング: 既存ソフトから設計情報を導出する。</li>
+</ul>`},
+{h:"アジャイル開発の用語",b:`
+<ul>
+<li><span class="kw">スクラム</span>: 代表的なアジャイル手法。<b>スプリント</b>(1〜4週の固定反復)、プロダクトオーナー/スクラムマスター/開発者、プロダクトバックログ(優先順位付き要求一覧)、デイリースクラム、スプリントレビュー・レトロスペクティブ(振り返り)。</li>
+<li><span class="kw">XP(エクストリームプログラミング)</span>のプラクティス: <b>ペアプログラミング</b>、テスト駆動開発(<b>TDD</b>: テストを先に書く)、<b>リファクタリング</b>(外部の振る舞いを変えず内部構造を改善)、継続的インテグレーション(CI)。</li>
+<li>DevOps: 開発(Dev)と運用(Ops)が連携し、CI/CDで頻繁かつ確実にリリースする文化・仕組み。</li>
+</ul>`},
+{h:"設計技法とオブジェクト指向",b:`
+<ul>
+<li>構造化設計: DFD(データの流れ)、流れ図。モジュール分割は<b>結合度は弱く、強度(凝集度)は高く</b>が良い設計。</li>
+<li><span class="kw">オブジェクト指向</span>: データと操作(メソッド)をひとまとめにした<b>カプセル化</b>(情報隠蔽)。<b>継承</b>=既存クラスの性質を引き継ぐ。<b>ポリモーフィズム</b>=同じメッセージでもオブジェクトごとに異なる振る舞い。クラス=型、インスタンス=実体。</li>
+<li><span class="kw">UML</span>: クラス図(静的構造)、ユースケース図(利用者から見た機能)、シーケンス図(時系列の相互作用)、アクティビティ図(処理の流れ)。</li>
+</ul>`},
+{h:"テスト技法",b:`
+<table>
+<tr><th>技法</th><th>内容</th></tr>
+<tr><td><span class="kw">ブラックボックステスト</span></td><td>内部構造を見ず、入出力仕様に基づき検証。<b>同値分割</b>(有効/無効の代表値)・<b>境界値分析</b>(境界とその前後を選ぶ)</td></tr>
+<tr><td><span class="kw">ホワイトボックステスト</span></td><td>内部ロジックに着目。命令網羅・判定条件(分岐)網羅などのカバレッジ基準</td></tr>
+</table>
+<p>テストの段階: <b>単体テスト → 結合テスト → システムテスト(総合) → 受入れテスト(利用者が実施)</b>。</p>
+<ul>
+<li>結合テストの方式: トップダウンテスト(下位の代替=<b>スタブ</b>が必要)/ボトムアップテスト(上位の代替=<b>ドライバ</b>が必要)。</li>
+<li><span class="kw">リグレッションテスト(回帰テスト)</span>: 修正が他に影響していないか再確認するテスト。</li>
+<li>バグ管理: 信頼度成長曲線(ゴンペルツ曲線)でテスト進捗と品質を評価。レビュー(ウォークスルー・インスペクション)で早期に欠陥除去。</li>
+</ul>`}
+]});
+</script>
+<script>
+// ============================================================
+// 講義データ(3/3): マネジメント系・ストラテジ系・科目B
+// ============================================================
+LECTURES.push({
+id:"m12", cat:"mgmt", catLabel:"マネジメント系", title:"プロジェクトマネジメント",
+lead:"PMBOKの考え方をベースに、スコープ・スケジュール・コストの管理手法と計算問題を押さえる。",
+sections:[
+{h:"プロジェクトの基本",b:`
+<ul>
+<li><span class="kw">プロジェクト</span>=独自の成果物を生み出す<b>有期性</b>(始まりと終わりがある)の活動。日常業務(定常業務)と区別される。</li>
+<li>PMBOK: プロジェクトマネジメントの知識体系。統合・スコープ・スケジュール・コスト・品質・資源・コミュニケーション・リスク・調達・ステークホルダの管理領域。</li>
+<li><span class="kw">ステークホルダ</span>=プロジェクトの利害関係者(顧客・経営層・チーム・利用者)。</li>
+<li><span class="kw">WBS</span>(Work Breakdown Structure): 成果物・作業を階層的に分解した図。<b>作業の漏れを防ぎ、見積り・分担の単位を明確化</b>する。最下位の単位=ワークパッケージ。</li>
+</ul>`},
+{h:"スケジュール管理(アローダイアグラム)",b:`
+<ul>
+<li><span class="kw">アローダイアグラム(PERT図)</span>: 作業の順序関係を矢線で表す。</li>
+<li><span class="kw">クリティカルパス</span>: 開始から終了までの経路のうち<b>所要日数が最長の経路</b>。この経路上の作業の遅れは全体の遅れに直結する(余裕日数=0)。</li>
+<li>最早開始日・最遅開始日を求め、余裕(フロート)を計算する問題が定番。</li>
+<li><b>ガントチャート</b>: 作業ごとの実施期間を横棒で表し、進捗管理に使う(作業間の依存関係は表しにくい)。</li>
+<li>マイルストーン: 中間目標となる節目の時点。</li>
+</ul>
+<div class="point"><span class="pt-label">試験のポイント</span>クリティカルパスの問題は「全経路の合計日数を列挙して最大を選ぶ」。並行作業は合流点で<b>遅い方に合わせる</b>。</div>`},
+{h:"コスト・進捗・品質の管理",b:`
+<ul>
+<li>見積り手法: <span class="kw">ファンクションポイント法</span>=画面・ファイル数など<b>機能の数と複雑さ</b>から規模を見積る(利用者に説明しやすい)。類推見積り、ボトムアップ見積り、COCOMO。</li>
+<li>工数の単位=人月。「10人月の作業を5人で行うと2か月」だが、<b>要員追加が常に工期短縮になるとは限らない</b>(コミュニケーションコスト増)。</li>
+<li><span class="kw">EVM</span>(アーンドバリューマネジメント): PV(計画価値)・EV(出来高)・AC(実コスト)で進捗とコストを定量評価。EV−AC<0ならコスト超過、EV−PV<0なら進捗遅れ。</li>
+<li>リスク対応: 回避・転嫁(移転)・軽減・受容。品質管理にはパレート図・特性要因図などQC七つ道具を活用。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"m13", cat:"mgmt", catLabel:"マネジメント系", title:"サービスマネジメントとシステム監査",
+lead:"ITILベースの運用管理の用語と、システム監査の独立性・証跡の考え方を問う出題が中心。",
+sections:[
+{h:"ITサービスマネジメント(ITIL)",b:`
+<ul>
+<li><span class="kw">SLA</span>(サービスレベル合意書): 提供者と利用者の間で<b>サービスの品質(稼働率・応答時間など)を定量的に合意</b>した文書。SLM=SLAの達成状況を監視し改善する活動。</li>
+<li><span class="kw">インシデント管理</span>: 障害発生時に<b>サービスを速やかに復旧</b>させることが目的(暫定対応・回避策でよい)。</li>
+<li><span class="kw">問題管理</span>: インシデントの<b>根本原因を究明</b>し再発を防止する。</li>
+<li><span class="kw">変更管理</span>: 変更要求(RFC)を評価・承認する。<b>リリース管理</b>: 承認された変更を本番環境へ安全に展開する。</li>
+<li>構成管理: 構成品目(CI)の情報をCMDBで正確に維持。</li>
+<li>サービスデスク: 利用者の単一窓口(SPOC)。エスカレーション=解決できない案件を上位・専門部署へ引き継ぐ。</li>
+<li>ファシリティマネジメント: 建物・電源などの管理。<b>UPS(無停電電源装置)</b>=停電時に短時間電力を供給し安全に停止させる。自家発電機は長時間用。サージ防護、免震も含む。</li>
+</ul>`},
+{h:"システム監査",b:`
+<ul>
+<li><span class="kw">システム監査</span>: 情報システムのリスクへのコントロールが適切かを、<b>独立した第三者(監査人)</b>が点検・評価し、助言・勧告する活動。</li>
+<li>監査人に最も求められるのは<b>独立性と客観性</b>(被監査部門と利害関係がないこと)。</li>
+<li>流れ: 監査計画 → 予備調査 → 本調査 → 評価・結論 → <b>監査報告書</b>(依頼者=経営者へ提出)→ 改善指導(フォローアップ)。</li>
+<li><span class="kw">監査証拠(証跡)</span>: 指摘・結論の裏付けとなる資料・記録。監査調書に記録する。</li>
+<li><span class="kw">内部統制</span>: 業務の有効性・報告の信頼性・法令遵守などを達成するために組織内に組み込む仕組み。<b>職務の分離</b>(申請者と承認者を分ける)が代表例。ITガバナンス: 経営陣がITの利活用を方向づけ統制する仕組み。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"s14", cat:"strat", catLabel:"ストラテジ系", title:"システム戦略と企画",
+lead:"経営とITをつなぐ計画・調達の流れ。RFPを中心とした調達プロセスとモデリング手法を整理。",
+sections:[
+{h:"情報システム戦略と業務改善",b:`
+<ul>
+<li>情報システム戦略は<b>経営戦略との整合</b>を取って策定する。全体最適の設計手法=エンタープライズアーキテクチャ(EA)。</li>
+<li><span class="kw">BPR</span>: 業務プロセスを抜本的に再設計。<span class="kw">BPM</span>: 業務プロセスを継続的に改善。<b>RPA</b>: 定型的な事務作業をソフトウェアロボットで自動化。</li>
+<li>業務モデリング: <b>E-R図</b>(データ構造)、<b>DFD</b>(データの流れ)、BPMN。</li>
+<li>ITの活用形態: <span class="kw">SaaS</span>=アプリケーションまで提供 / <span class="kw">PaaS</span>=アプリ実行基盤まで / <span class="kw">IaaS</span>=サーバ・ネットワークなどインフラのみ。オンプレミス=自社保有・運用。</li>
+<li>SOA: 業務機能をサービス部品として組み合わせる設計思想。BYOD: 私物端末の業務利用(セキュリティ管理が課題)。テレワーク、グループウェア、SNSの業務活用も出題対象。</li>
+</ul>`},
+{h:"システム企画と調達(RFPの流れ)",b:`
+<ol>
+<li><b>システム化構想・計画</b>: 経営課題からシステム化の対象と効果を定義。</li>
+<li><b>要件定義</b>: 利用者の要求を整理。<b>機能要件</b>(何ができるか)と<span class="kw">非機能要件</span>(性能・可用性・セキュリティなど品質面)に分ける。要件定義の主体は<b>利用者(発注側)</b>。</li>
+<li><b>調達</b>: <span class="kw">RFI</span>(情報提供依頼)→ <span class="kw">RFP(提案依頼書)</span>を候補ベンダに提示 → 提案書・見積書を受領 → 評価・選定 → 契約。</li>
+</ol>
+<div class="point"><span class="pt-label">試験のポイント</span>RFPは「発注側がベンダに<b>提案を依頼する</b>文書」。提案書はベンダ側が作る。グリーン調達=環境負荷の小さい製品・サービスを優先して調達すること。</div>`}
+]});
+
+LECTURES.push({
+id:"s15", cat:"strat", catLabel:"ストラテジ系", title:"経営戦略・企業活動と法務",
+lead:"経営分析手法・会計の基本計算・知的財産と労働関連の法律。損益分岐点と著作権・派遣契約は最頻出。",
+sections:[
+{h:"経営戦略の分析手法",b:`
+<table>
+<tr><th>手法</th><th>内容</th></tr>
+<tr><td><span class="kw">SWOT分析</span></td><td>内部の<b>強み・弱み</b>、外部の<b>機会・脅威</b>で環境を分析</td></tr>
+<tr><td><span class="kw">PPM</span></td><td>市場成長率×市場占有率で事業を「花形・金のなる木・問題児・負け犬」に分類</td></tr>
+<tr><td>3C分析</td><td>顧客(Customer)・競合(Competitor)・自社(Company)</td></tr>
+<tr><td>バリューチェーン分析</td><td>事業活動を機能ごとに分解し、価値の源泉を特定</td></tr>
+<tr><td><span class="kw">コアコンピタンス</span></td><td>他社がまねできない中核的な強み</td></tr>
+<tr><td>アライアンス / M&A</td><td>企業間の提携 / 合併・買収</td></tr>
+<tr><td>ブルーオーシャン戦略</td><td>競争のない新市場を開拓する</td></tr>
+</table>
+<ul>
+<li>マーケティング: 4P(製品・価格・流通・販促)、STP(セグメンテーション→ターゲティング→ポジショニング)、RFM分析(最終購買日・頻度・金額)。</li>
+<li>KGI=最終目標の指標、<span class="kw">KPI</span>=目標達成過程を測る中間指標。BSC(バランススコアカード)=財務・顧客・業務プロセス・学習と成長の4視点。</li>
+</ul>`},
+{h:"ビジネスインダストリと先端技術",b:`
+<ul>
+<li><span class="kw">IoT</span>: モノがインターネットにつながる仕組み。<b>エッジコンピューティング</b>=端末近くで処理し遅延と通信量を削減。</li>
+<li><span class="kw">AI・機械学習</span>: 教師あり学習(正解ラベルから学習)/教師なし学習(クラスタリング等)/強化学習(報酬で行動を学習)。ディープラーニング=多層ニューラルネットワーク。生成AIの活用と、ハルシネーション(もっともらしい誤り)・著作権・情報漏えいなどの留意点。</li>
+<li>ビッグデータ、データサイエンス、テキストマイニング。<b>DX</b>=デジタル技術によるビジネス変革。</li>
+<li>電子商取引: BtoB・BtoC・CtoC。ロングテール。フィンテック、暗号資産、ブロックチェーン(分散台帳・改ざん困難)。</li>
+<li>組込み分野: コネクテッドカー、ドローン、スマートファクトリー。第4次産業革命、Society 5.0。</li>
+</ul>`},
+{h:"企業活動と会計",b:`
+<ul>
+<li>組織形態: 事業部制、機能別組織、<b>マトリックス組織</b>(複数の指揮系統に属する)、プロジェクト組織、CIO(最高情報責任者)。</li>
+<li>業務分析: パレート図と<span class="kw">ABC分析</span>(重要度で層別)、特性要因図(原因の整理)、散布図(相関)、管理図(異常検出)、デシジョンテーブル。ブレーンストーミング=批判禁止・自由奔放・質より量・便乗歓迎。</li>
+</ul>
+<div class="formula">売上高 = 変動費 + 固定費 + 利益
+損益分岐点売上高 = 固定費 ÷ (1 − 変動費率)   ※変動費率 = 変動費 ÷ 売上高
+例: 固定費300万円、変動費率0.6 → 300 ÷ 0.4 = 750万円</div>
+<ul>
+<li>財務諸表: <b>貸借対照表(B/S)</b>=ある時点の資産・負債・純資産、<b>損益計算書(P/L)</b>=一定期間の収益と費用、キャッシュフロー計算書。</li>
+<li>利益の階層: 売上総利益 → 営業利益(本業の利益)→ 経常利益 → 当期純利益。ROE=自己資本利益率、ROI=投資利益率。</li>
+<li>在庫評価: 先入先出法・移動平均法。減価償却: 定額法・定率法。</li>
+</ul>`},
+{h:"知的財産権とセキュリティ関連法規",b:`
+<table>
+<tr><th>権利・法律</th><th>保護対象・内容</th></tr>
+<tr><td><span class="kw">著作権</span></td><td>プログラム・文書・音楽など表現物。<b>創作した時点で自動発生(無方式主義)</b>。アイデア・アルゴリズム・プログラム言語自体は保護対象外。法人従業員が職務上作成したプログラムの著作権は原則<b>法人</b>に帰属</td></tr>
+<tr><td><span class="kw">特許権</span></td><td>発明(高度な技術的アイデア)。出願・審査・登録が必要。ビジネスモデル特許も含む</td></tr>
+<tr><td>実用新案権 / 意匠権 / 商標権</td><td>考案 / デザイン / ロゴ・ブランド名</td></tr>
+<tr><td><span class="kw">不正競争防止法</span></td><td><b>営業秘密</b>(秘密管理性・有用性・非公知性)の不正取得等を禁止</td></tr>
+<tr><td><span class="kw">不正アクセス禁止法</span></td><td>他人のID/パスワードの無断使用・不正取得・保管、セキュリティホール攻撃による侵入等を処罰。<b>アクセスした時点で犯罪</b>(データを盗まなくても)</td></tr>
+<tr><td><span class="kw">個人情報保護法</span></td><td>生存する個人を識別できる情報。利用目的の特定・本人同意のない目的外利用の禁止。要配慮個人情報、匿名加工情報</td></tr>
+<tr><td>刑法(ウイルス作成罪)</td><td>正当な理由のないマルウェアの作成・提供・供用を処罰</td></tr>
+<tr><td>サイバーセキュリティ基本法</td><td>国のサイバーセキュリティ施策の基本理念を定める</td></tr>
+</table>`},
+{h:"労働関連法規と契約・標準化",b:`
+<table>
+<tr><th>契約形態</th><th>指揮命令</th><th>ポイント</th></tr>
+<tr><td><span class="kw">請負契約</span></td><td><b>請負元(受託側)</b></td><td>仕事の<b>完成責任</b>を負う。契約不適合責任。発注者は作業者に直接指示できない</td></tr>
+<tr><td><span class="kw">労働者派遣</span></td><td><b>派遣先</b></td><td>雇用関係は派遣元と。二重派遣・事前面接は禁止</td></tr>
+<tr><td>準委任契約</td><td>受託側</td><td>事務処理の遂行が目的(完成責任なし)</td></tr>
+</table>
+<ul>
+<li>労働基準法: 労働条件の最低基準。36協定=時間外労働の労使協定。裁量労働制、フレックスタイム制。</li>
+<li>下請法: 下請代金の支払遅延等を規制。独占禁止法: カルテル等を禁止。労働契約法。</li>
+<li>ライセンス: ボリュームライセンス、サブスクリプション、アクティベーション。シュリンクラップ契約。</li>
+<li>標準化: <b>JIS</b>(日本産業規格)、ISO(国際標準化機構)、IEEE。<b>ISO 9001</b>=品質、<b>ISO 14001</b>=環境、<b>ISO/IEC 27001</b>=情報セキュリティ(ISMS)。QRコード・JANコードも標準化の例。</li>
+<li>コンプライアンス=法令遵守、コーポレートガバナンス=企業統治(経営を監視する仕組み)、CSR=企業の社会的責任、SDGs。</li>
+</ul>`}
+]});
+
+LECTURES.push({
+id:"b16", cat:"kamokub", catLabel:"科目B対策", title:"科目Bの傾向と攻略(擬似言語・セキュリティ)",
+lead:"科目Bは20問・100分。アルゴリズム(擬似言語)約16問+情報セキュリティ約4問。読解スピードが合否を分ける。",
+sections:[
+{h:"試験制度の概要(FE全体)",b:`
+<table>
+<tr><th>項目</th><th>科目A</th><th>科目B</th></tr>
+<tr><td>時間</td><td>90分</td><td>100分</td></tr>
+<tr><td>問題数</td><td>60問(四肢択一)</td><td>20問(多肢選択)</td></tr>
+<tr><td>範囲</td><td>テクノロジ/マネジメント/ストラテジ全域</td><td>アルゴリズムとプログラミング(擬似言語)+情報セキュリティ</td></tr>
+<tr><td>合格基準</td><td colspan="2">両科目とも<b>1000点満点中600点以上</b>(IRT方式で採点)</td></tr>
+</table>
+<p>CBT(コンピュータ試験)方式で通年受験可能。出題の目安はテクノロジ系約41問・マネジメント系約7問・ストラテジ系約12問(科目A)。</p>
+<p style="font-size:.8rem;color:#5A6478">※試験制度・シラバスは改訂されることがあるため、受験前にIPA公式サイトで最新情報を確認してください。</p>`},
+{h:"擬似言語問題の解き方",b:`
+<ol>
+<li><b>問題文から仕様(何をするプログラムか)を先に把握</b>する。関数名・引数・戻り値の説明を丁寧に読む。</li>
+<li>小さな具体例(要素数3程度の配列など)を自分で決め、<b>変数表を書いてトレース</b>する。</li>
+<li>空欄補充は選択肢を当てはめて矛盾が出ないか確認。特に<b>ループの継続条件(< と ≦)</b>、<b>添字の開始(1から)</b>、<b>境界の1回目と最終回</b>に注意。</li>
+<li>再帰は「呼び出しの木」を書き、戻り値を葉から埋める。</li>
+</ol>
+<div class="point"><span class="pt-label">頻出テーマ</span>配列の集計・最大最小、swap(入替え)、2分探索、整列の部分実装、文字列処理、スタック/キュー操作、単方向リスト、ビット演算、再帰(階乗・フィボナッチ)、計算量の見積り。</div>`},
+{h:"科目Bセキュリティ問題の考え方",b:`
+<p>企業での事例文(メール誤送信、標的型メール、アクセス権限、委託先管理、テレワークなど)を読み、<b>適切な対策や問題点</b>を選ぶ形式。</p>
+<ul>
+<li>技術・運用・物理の各対策を「その脅威に直接効くか」で判定する。もっともらしいが<b>論点とずれた対策</b>の選択肢を消去する。</li>
+<li>定番の考え方: 最小権限の原則 / 職務の分離 / 多層防御 / 退職者アカウントの即時削除 / 添付ファイルの真正性確認(送信元への電話確認など) / インシデント発生時はまず<b>報告・連絡と被害拡大防止(ネットワークからの切離し)</b>。</li>
+<li>第10章「情報セキュリティ」の用語知識がそのまま得点源になる。</li>
+</ul>`},
+{h:"学習の進め方(このアプリの使い方)",b:`
+<ol>
+<li>第1〜15章を一巡して全体像をつかむ(理解が浅くても止まらない)。</li>
+<li>クイズ(10問ランダム)を繰り返し、間違えた分野の章を読み直す。</li>
+<li>計算問題(基数変換・稼働率・キャッシュ・伝送時間・損益分岐点)は紙で手を動かす。</li>
+<li>仕上げに科目Bのトレース練習を毎日1〜2問。過去問・サンプル問題(IPA公開)を併用する。</li>
+</ol>`}
+]});
+</script>
+<script>
+// ============================================================
+// 追加章: ネットワーク詳説(TCPの動作とWeb表示の全手順)
+// 第9章(t9)の直後に挿入する
+// ============================================================
+LECTURES.splice(LECTURES.findIndex(c=>c.id==="t9")+1, 0, {
+id:"t9x", cat:"tech", catLabel:"テクノロジ系", title:"ネットワーク詳説 — TCPの動作とWebが表示されるまで",
+lead:"「URLを開くと画面に出る」の裏側を、パケットの旅・TCPの制御・DNS・TLS・HTTP・ブラウザ描画まで一気通貫で追う。インフラ理解の核となる章。",
+sections:[
+{h:"カプセル化 — データはこうして運ばれる",b:`
+<p>アプリケーションのデータは、下位の層へ渡るたびに<span class="kw">ヘッダ</span>が付加される。これを<span class="kw">カプセル化</span>という。受信側では逆順にヘッダを外していく(非カプセル化)。</p>
+<div class="formula">アプリデータ(HTTPメッセージ)
+ └→ TCPヘッダ(送信元/宛先ポート番号、シーケンス番号...)を付加 = セグメント
+     └→ IPヘッダ(送信元/宛先IPアドレス、TTL...)を付加 = パケット
+         └→ イーサネットヘッダ(送信元/宛先MACアドレス)を付加 = フレーム</div>
+<ul>
+<li><b>宛先が同一LAN外</b>なら、フレームの宛先MACは<span class="kw">デフォルトゲートウェイ(ルータ)</span>のMACになる。ルータはIPヘッダの宛先を見て経路表(ルーティングテーブル)に従い次のルータへ転送する。</li>
+<li>このとき<b>IPアドレスは端から端まで変わらない</b>が、<b>MACアドレスは区間(ホップ)ごとに書き換わる</b>。この違いは頻出の論点。</li>
+<li><span class="kw">TTL</span>: ルータを1つ経由するたびに1減り、0になるとパケットは破棄される(ループ防止)。</li>
+<li>MTU: 1フレームで運べる最大サイズ(イーサネットは1500バイト)。超えるIPパケットは分割(フラグメント化)される。</li>
+</ul>`},
+{h:"TCPコネクションの確立 — 3ウェイハンドシェイク",b:`
+<p>TCPは通信前に<span class="kw">コネクション</span>を確立する。手順は3往復半ではなく<b>3回のやり取り</b>で、<span class="kw">3ウェイハンドシェイク</span>と呼ぶ。</p>
+<div class="formula">クライアント                    サーバ
+    │ ── SYN(接続要求) ──────→ │  ①接続したい
+    │ ←─ SYN+ACK ──────────── │  ②了解、こちらも接続したい
+    │ ── ACK(確認応答) ──────→ │  ③了解 → コネクション確立
+    │ ⇔ データ送受信 ⇔          │</div>
+<ul>
+<li>各セグメントには<span class="kw">シーケンス番号</span>(送信データの通し番号)と<span class="kw">確認応答番号(ACK番号)</span>(次に欲しいバイトの番号)が付き、これが信頼性の土台になる。</li>
+<li>切断は<b>FIN</b>とACKを双方向で交わす(計4パケット)。先に閉じた側はしばらく<b>TIME_WAIT</b>状態で待機し、遅延パケットの混入を防ぐ。</li>
+<li>ポート番号: サーバ側はウェルノウンポート(HTTP=80、HTTPS=443)、クライアント側は一時的な番号を使う。「IPアドレス+ポート番号」の組(ソケット)で通信が識別される。</li>
+</ul>`},
+{h:"TCPの信頼性を支える3つの制御",b:`
+<table>
+<tr><th>制御</th><th>仕組み</th></tr>
+<tr><td><span class="kw">順序制御・再送制御</span></td><td>受信側はACKで「どこまで届いたか」を通知。<b>一定時間ACKが返らない</b>、または同じACKが重複して届くと、送信側はそのデータを<b>再送</b>する。届いた順が乱れてもシーケンス番号で並べ直す</td></tr>
+<tr><td><span class="kw">フロー制御</span></td><td>受信側が「あとどれだけ受け取れるか」=<b>ウィンドウサイズ</b>をACKで通知し、送信側はその範囲まで<b>ACKを待たずに連続送信</b>する(スライディングウィンドウ)。受信バッファのあふれを防ぐ</td></tr>
+<tr><td><span class="kw">輻輳制御</span></td><td><b>ネットワーク側の混雑</b>を避ける制御。送信量を少なめから徐々に増やし(スロースタート)、パケット喪失を検知したら送信量を絞る</td></tr>
+</table>
+<div class="point"><span class="pt-label">試験のポイント</span>フロー制御は「<b>受信側の能力</b>に合わせる」、輻輳制御は「<b>ネットワークの混雑</b>に合わせる」。目的の違いを問う出題が多い。</div>
+<ul>
+<li><b>UDP</b>はこれらの制御を一切行わない代わりに、ヘッダが小さく遅延が少ない。リアルタイム性重視(音声・動画・DNS)に向く。</li>
+<li><span class="kw">QUIC</span>: UDP上に再送制御とTLS相当の暗号化を実装した新しいトランスポートプロトコル。ハンドシェイクの往復が少なく高速で、<b>HTTP/3</b>の土台。</li>
+</ul>`},
+{h:"DNS名前解決の舞台裏",b:`
+<p>「www.example.co.jp」のIPアドレスは、次の分業で解決される。</p>
+<ol>
+<li>アプリ(ブラウザ)内・OS内のキャッシュ、hostsファイルを確認。あればそれを使う。</li>
+<li>なければOSの<b>スタブリゾルバ</b>が、契約プロバイダや社内の<span class="kw">フルサービスリゾルバ(キャッシュDNSサーバ)</span>へ「代わりに調べて」と<b>再帰的問合せ</b>を送る。</li>
+<li>フルサービスリゾルバは自分のキャッシュになければ、<b>ルートDNSサーバ → .jpを管理するTLDサーバ → example.co.jpの<span class="kw">権威DNSサーバ</span></b>の順に<b>反復問合せ</b>でたどり、答え(Aレコード)を得る。</li>
+<li>得た結果は<b>TTLの期間キャッシュ</b>され、次回以降は高速に応答される。</li>
+</ol>
+<table>
+<tr><th>リソースレコード</th><th>内容</th></tr>
+<tr><td>A / AAAA</td><td>ホスト名 → IPv4 / IPv6 アドレス</td></tr>
+<tr><td>CNAME</td><td>ホスト名の別名</td></tr>
+<tr><td>MX</td><td>そのドメイン宛メールの配送先メールサーバ</td></tr>
+<tr><td>NS</td><td>そのゾーンを管理する権威DNSサーバ</td></tr>
+</table>
+<p>セキュリティの論点: DNSキャッシュポイズニング(偽の応答をキャッシュさせ偽サイトへ誘導)→ 対策はDNSSECなど。</p>`},
+{h:"TLSハンドシェイク — httpsの正体",b:`
+<p>HTTPSは「HTTPをTLSの暗号化トンネルの中で行う」もの。TCP確立後、次の<span class="kw">TLSハンドシェイク</span>が行われる。</p>
+<ol>
+<li>クライアントが利用可能な暗号方式の一覧を提示(ClientHello)。</li>
+<li>サーバが方式を選び、<b>サーバ証明書</b>を送る(ServerHello)。</li>
+<li>クライアントは証明書を<b>認証局(CA)の公開鍵</b>で検証し、接続先が本物か確認する(なりすまし防止)。</li>
+<li>鍵交換により両者だけが知る<b>共通鍵(セッション鍵)</b>を共有する。</li>
+<li>以降の通信はその共通鍵で高速に暗号化する。</li>
+</ol>
+<div class="point"><span class="pt-label">試験のポイント</span>これは第10章で学んだ<b>ハイブリッド暗号</b>そのもの。「データ本体=共通鍵暗号(高速)、鍵の受け渡し=公開鍵暗号」という役割分担を必ず言えるように。</div>`},
+{h:"URLを開いてから画面表示までの全手順",b:`
+<p>ここまでの部品を組み立てると、ブラウザで「https://www.example.co.jp/index.html」を開いたときの内部処理は次のようになる。</p>
+<ol>
+<li><b>URLの解析</b>: スキーム(https)・ホスト名・パスに分解。</li>
+<li><b>キャッシュ確認</b>: ブラウザキャッシュに有効なページがあれば通信せず表示。</li>
+<li><b>DNS名前解決</b>: ホスト名からIPアドレスを取得(前節)。</li>
+<li><b>TCPコネクション確立</b>: 3ウェイハンドシェイク(宛先ポート443)。</li>
+<li><b>TLSハンドシェイク</b>: 証明書検証とセッション鍵の共有。</li>
+<li><b>HTTPリクエスト送信</b>: 「GET /index.html HTTP/1.1」+ヘッダ(Host、Cookie等)。</li>
+<li><b>サーバ側の処理</b>: 静的ファイルならWebサーバが応答。動的ページなら<b>Webサーバ → アプリケーション(AP)サーバ → DBサーバ</b>の3層で処理(第4章の3層クライアントサーバ)。大規模サイトでは手前に<span class="kw">ロードバランサ</span>(複数サーバへの振分け)や<span class="kw">CDN</span>(利用者に近い拠点から静的コンテンツを配信)、リバースプロキシが入る。</li>
+<li><b>HTTPレスポンス受信</b>: ステータスコード+HTML本体。</li>
+<li><b>ブラウザの描画</b>(次節)。HTML中の画像・CSS・JavaScriptは<b>追加のHTTPリクエスト</b>で順次取得される。</li>
+<li>閲覧終了後、コネクションを切断(Keep-Aliveにより複数リクエストで再利用される)。</li>
+</ol>`},
+{h:"HTTPの中身 — メソッドとステータスコード",b:`
+<ul>
+<li>主なメソッド: <b>GET</b>(取得)、<b>POST</b>(データ送信・登録)、PUT(更新)、DELETE(削除)。</li>
+<li>HTTPは<span class="kw">ステートレス</span>(前のリクエストを覚えない)。ログイン状態の維持は<b>Cookieに入れたセッションID</b>で行う。</li>
+<li>HTTP/1.1=Keep-Aliveで接続を再利用。HTTP/2=1本のコネクションで複数リクエストを並行処理(多重化)。HTTP/3=QUIC上で動作。</li>
+</ul>
+<table>
+<tr><th>コード</th><th>意味</th></tr>
+<tr><td>200 OK</td><td>正常</td></tr>
+<tr><td>301 / 302</td><td>リダイレクト(恒久的/一時的な移転)</td></tr>
+<tr><td>304 Not Modified</td><td>未更新 → ブラウザはキャッシュを使う</td></tr>
+<tr><td>403 Forbidden</td><td>アクセス権がなく拒否</td></tr>
+<tr><td><b>404 Not Found</b></td><td>指定リソースが存在しない</td></tr>
+<tr><td>500 Internal Server Error</td><td>サーバ内部のエラー(プログラムの異常など)</td></tr>
+<tr><td>503 Service Unavailable</td><td>過負荷・メンテナンスで一時的に応答不能</td></tr>
+</table>`},
+{h:"ブラウザのレンダリング処理",b:`
+<ol>
+<li>HTMLを解釈(パース)して<span class="kw">DOM</span>(文書の論理構造を表す木)を構築。</li>
+<li>CSSを解釈して<span class="kw">CSSOM</span>(スタイル情報の木)を構築。</li>
+<li>両者を統合して<b>レンダリングツリー</b>を作り、各要素の位置と大きさを計算(<b>レイアウト</b>)し、画面に描画(<b>ペイント</b>)する。</li>
+<li>JavaScriptはDOMを書き換えることができ、変更があれば再レイアウト・再描画が起こる。</li>
+</ol>
+<p>体感速度の改善策として、画像圧縮、CDN、キャッシュ(304)、ファイルの統合・縮小(minify)などがある。インフラからフロントエンドまでの一連の流れを説明できれば、この分野は完成。</p>`}
+]});
+</script>
+<script>
+// ============================================================
+// 問題バンク: 全83問。ans = 正解添字 / cx = 選択肢ごとの解説
+// ============================================================
+const QUESTIONS = [
+// --- 基礎理論 ---
+{ch:"t1",q:"10進数の 13.625 を2進数で表したものはどれか。",c:["1101.101","1011.011","1101.011","1011.101"],ans:0,ex:"整数部13=8+4+1=1101。小数部0.625=0.5+0.125=.101。よって1101.101。",
+cx:["整数部13=1101、小数部0.625=.101で正しい。","1011は10進の11、.011は0.375。11.375の表現になっている。","整数部は正しいが、小数部.011は0.375であり0.625ではない。","整数部1011は10進の11で誤り。"]},
+{ch:"t1",q:"8ビットの2の補数表現で表せる整数の範囲はどれか。",c:["−128 〜 +127","−127 〜 +128","−255 〜 +255","0 〜 255"],ans:0,ex:"nビットの2の補数の範囲は −2^(n−1) 〜 2^(n−1)−1。n=8なら −128〜+127。",
+cx:["−2^7 〜 2^7−1 で正しい。負側が1つ広いのが特徴。","正負が逆。2の補数は0を正側に含むため、負の側が1つ広い。","9ビット分に相当する範囲で、8ビットでは表せない。","符号なし8ビット整数の範囲。2の補数(符号付き)ではない。"]},
+{ch:"t1",q:"ほぼ等しい2つの数値の減算によって有効桁数が大きく減る誤差はどれか。",c:["桁落ち","情報落ち","丸め誤差","打切り誤差"],ans:0,ex:"近い値どうしの減算で上位桁が消え、有効桁数が急減するのが桁落ち。",
+cx:["正しい。上位の桁が打ち消し合って消えるため有効桁数が減る。","情報落ちは、絶対値の差が大きい数の加減算で小さい数が結果に反映されない誤差。","丸め誤差は、表現できる桁数を超えた部分の四捨五入・切捨てによる誤差。","打切り誤差は、無限級数などの計算を途中で打ち切ることによる誤差。"]},
+{ch:"t1",q:"レジスタ内の値を算術的に2ビット左シフトしたとき、あふれが生じない場合、元の値は何倍になるか。",c:["4倍","2倍","1/4倍","8倍"],ans:0,ex:"左シフト1ビットで2倍。2ビットなら 2^2 = 4倍になる。",
+cx:["2ビット左シフト=2^2=4倍で正しい。","2倍になるのは1ビット左シフトの場合。","1/4倍になるのは2ビット右シフトの場合。","8倍になるのは3ビット左シフトの場合。"]},
+{ch:"t1",q:"ビット列の特定のビットだけを反転させたいとき、そのビットを1にしたビット列との間で行う論理演算はどれか。",c:["排他的論理和(XOR)","論理積(AND)","論理和(OR)","否定論理積(NAND)"],ans:0,ex:"XORは相手が1のビットを反転し、0のビットはそのまま残す。",
+cx:["正しい。1とのXORは反転、0とのXORはそのままになる。","ANDは相手が1のビットの取り出し(マスク)や0クリアに使う。","ORは相手が1のビットを1にセットするのに使う。","NANDは全体の否定であり、特定ビットの選択的な反転には使えない。"]},
+// --- アルゴリズム ---
+{ch:"t2",q:"後から入れたデータが先に取り出される、後入れ先出し(LIFO)のデータ構造はどれか。",c:["スタック","キュー","連結リスト","2分探索木"],ans:0,ex:"スタックはLIFO(push/pop)。関数呼出しや逆ポーランド記法の評価に使われる。",
+cx:["正しい。pushで積み、popで最後に積んだものから取り出す。","キューはFIFO(先入れ先出し)。","連結リストはポインタでつないだ構造で、出し入れの規律は定めていない。","2分探索木はキーの大小関係で構成する木構造。"]},
+{ch:"t2",q:"2分探索法で探索できるための、対象データに関する前提条件はどれか。",c:["データが整列されていること","データ件数が2のべき乗であること","データに重複がないこと","データが連結リストに格納されていること"],ans:0,ex:"2分探索は中央値と比較して範囲を半分にするため、整列済みであることが必須。計算量はO(log n)。",
+cx:["正しい。大小順に並んでいるからこそ、中央との比較で半分を捨てられる。","件数は任意でよい。べき乗である必要はない。","重複があっても探索は可能(いずれかの位置が見つかる)。","連結リストは中央要素へ直接アクセスできないため不向き。添字アクセスできる配列が前提。"]},
+{ch:"t2",q:"基準値(ピボット)を決め、それより小さい要素の群と大きい要素の群に分割することを再帰的に繰り返す整列アルゴリズムはどれか。",c:["クイックソート","バブルソート","挿入ソート","選択ソート"],ans:0,ex:"分割を再帰的に繰り返すのはクイックソート。平均計算量はO(n log n)。",
+cx:["正しい。ピボットによる分割統治で平均O(n log n)。","バブルソートは隣り合う要素の比較・交換を繰り返す方式。","挿入ソートは整列済み部分の適切な位置に要素を挿入していく方式。","選択ソートは未整列部分から最小値を選び先頭と交換する方式。"]},
+{ch:"t2",q:"異なるキーからハッシュ関数で同じハッシュ値(格納位置)が求まってしまうことを何と呼ぶか。",c:["衝突(シノニム)","デッドロック","オーバーフロー","スラッシング"],ans:0,ex:"ハッシュ法における衝突。チェイン法やオープンアドレス法で対処する。",
+cx:["正しい。同じ位置になるキー同士をシノニムと呼ぶ。","デッドロックは複数の処理が互いの資源解放を待って停止する状態。","オーバーフローは表現範囲や領域を超えること。","スラッシングは仮想記憶でページ置換えが多発し性能が急低下する現象。"]},
+{ch:"t2",q:"2分探索木を通りがけ順(中間順)で走査したときに得られる結果はどれか。",c:["キーの昇順に取り出される","キーの降順に取り出される","根から近い順に取り出される","挿入した順に取り出される"],ans:0,ex:"2分探索木は「左<親<右」なので、左→親→右の中間順でたどると昇順になる。",
+cx:["正しい。左部分木→親→右部分木の順が、そのまま小さい順になる。","降順にするなら右→親→左の順にたどる必要がある。","根から近い順に取り出すのは幅優先探索。","走査順序は木の形(大小関係)で決まり、挿入順とは一致しない。"]},
+// --- コンピュータ構成要素 ---
+{ch:"t3",q:"次に実行する命令が格納されている主記憶のアドレスを保持するレジスタはどれか。",c:["プログラムカウンタ","命令レジスタ","アキュムレータ","指標レジスタ"],ans:0,ex:"プログラムカウンタ(命令アドレスレジスタ)。命令を取り出すと次の命令のアドレスに更新される。",
+cx:["正しい。分岐命令はこの値を書き換えることで実現される。","命令レジスタは取り出した命令そのものを保持する。","アキュムレータは演算の対象や結果を保持する。","指標レジスタはアドレス修飾(配列アクセスなど)に使う。"]},
+{ch:"t3",q:"キャッシュメモリのアクセス時間が10ナノ秒、主記憶が60ナノ秒、ヒット率が0.8のとき、実効アクセス時間は何ナノ秒か。",c:["20","14","48","50"],ans:0,ex:"10×0.8 + 60×0.2 = 8 + 12 = 20ナノ秒。",
+cx:["正しい。キャッシュに0.8、主記憶に(1−0.8)=0.2を掛けて合計する。","主記憶側に0.1を掛けるなどの計算誤り。ミス率は1−ヒット率=0.2。","60×0.8=48。ヒット率を主記憶側に掛けてしまう誤り。","式 10×0.8+60×0.2 と一致しない。加重平均で求めること。"]},
+{ch:"t3",q:"DRAMの特徴として、適切なものはどれか。",c:["記憶内容を保持するためにリフレッシュが必要で、主記憶に用いられる","フリップフロップで構成され、キャッシュメモリに用いられる","電源を切っても内容が消えない","電気的に一括消去して書き換える不揮発性メモリである"],ans:0,ex:"DRAMはコンデンサ構成でリフレッシュが必要・安価大容量→主記憶。",
+cx:["正しい。コンデンサの電荷で記憶するため定期的な再書込みが必要。","これはSRAMの説明。高速でキャッシュメモリに使われる。","DRAMは揮発性メモリで、電源を切ると内容が消える。不揮発はROMやフラッシュメモリ。","これはフラッシュメモリの説明(SSD・USBメモリに使用)。"]},
+{ch:"t3",q:"1命令の実行に平均0.2マイクロ秒かかるコンピュータの処理性能は何MIPSか。",c:["5","2","20","50"],ans:0,ex:"1÷0.2マイクロ秒=1秒あたり500万命令=5MIPS(MIPSは100万命令/秒)。",
+cx:["正しい。1秒÷0.2×10^-6秒=5×10^6命令/秒。","0.2の逆数の計算誤り。1÷0.2=5。","マイクロ(10^-6)の単位換算を誤った値。","桁を誤った値。500万命令/秒=5MIPS。"]},
+{ch:"t3",q:"命令をいくつかの段階(ステージ)に分け、複数の命令を段階をずらして重ね合わせて実行することでCPUを高速化する方式はどれか。",c:["パイプライン","マルチプログラミング","スプーリング","ページング"],ans:0,ex:"パイプライン処理。分岐命令で乱れるため分岐予測などで補う。",
+cx:["正しい。工場の流れ作業のように命令を重ねて処理する。","マルチプログラミングはCPUの遊休時間に別タスクを実行するOSの仕組み。","スプーリングは低速な入出力をいったんディスクに蓄えて処理効率を上げる方式。","ページングは仮想記憶におけるメモリ管理方式。"]},
+// --- システム構成要素 ---
+{ch:"t4",q:"システムに障害が発生したとき、あらかじめ安全な状態になるように制御する設計思想はどれか。",c:["フェールセーフ","フェールソフト","フールプルーフ","フォールトトレランス"],ans:0,ex:"フェールセーフは故障時に安全側へ倒す設計(信号機は故障したら赤)。",
+cx:["正しい。危険側でなく安全側に停止・動作させる。","フェールソフトは故障部分を切り離し、機能を縮退させて運転を継続する設計。","フールプルーフは利用者が誤操作しても危険が生じないようにする設計。","フォールトトレランスは冗長化により故障しても機能を維持する設計。"]},
+{ch:"t4",q:"MTBFが480時間、MTTRが20時間のシステムの稼働率はいくらか。",c:["0.96","0.04","0.98","0.92"],ans:0,ex:"稼働率 = MTBF÷(MTBF+MTTR) = 480÷500 = 0.96。",
+cx:["正しい。480÷(480+20)=0.96。","0.04は不稼働率(MTTR÷(MTBF+MTTR))。","計算が合わない。分母はMTBF+MTTR=500。","計算が合わない。480÷500を正しく計算する。"]},
+{ch:"t4",q:"稼働率0.9の装置を2台並列に接続したシステム(どちらか一方が稼働していればよい)の稼働率はいくらか。",c:["0.99","0.81","0.90","0.95"],ans:0,ex:"並列は 1−(1−0.9)×(1−0.9) = 1−0.01 = 0.99。",
+cx:["正しい。両方同時に故障する確率0.01を1から引く。","0.81は直列接続(0.9×0.9)の場合の稼働率。","1台のみの稼働率のまま。並列化の効果が反映されていない。","単純平均のような値で、並列の公式に基づいていない。"]},
+{ch:"t4",q:"同じ処理を2つの系統で並行して実行し、結果を照合することで高い信頼性を実現するシステム構成はどれか。",c:["デュアルシステム","デュプレックスシステム","クラスタリング","シンクライアントシステム"],ans:0,ex:"デュアルシステムは2系統で同一処理+照合。",
+cx:["正しい。銀行の勘定系など極めて高い信頼性が必要な用途で使われる。","デュプレックスは主系が処理し従系は待機する構成。同一処理の照合はしない。","クラスタリングは複数サーバを束ねて1システムに見せる構成の総称。","シンクライアントは端末に最小限の機能だけをもたせる構成。"]},
+{ch:"t4",q:"RAID5に関する記述として、適切なものはどれか。",c:["パリティ情報を複数のディスクに分散して書き込み、1台の故障ならデータを復元できる","同じデータを2台のディスクに書き込む","データを複数のディスクに分散して書き込むだけで、冗長性はない","2種類のパリティにより2台までの同時故障に耐えられる"],ans:0,ex:"RAID5はパリティ分散で1台故障まで復元可。実効容量はn−1台分。",
+cx:["正しい。パリティも含めて全ディスクに分散する。","これはRAID1(ミラーリング)の説明。","これはRAID0(ストライピング)の説明。高速化のみが目的。","これはRAID6の説明。"]},
+// --- ソフトウェア ---
+{ch:"t5",q:"実行状態のタスクが入出力要求を発行したとき、そのタスクが遷移する状態はどれか。",c:["待ち状態","実行可能状態","終了状態","休止状態"],ans:0,ex:"入出力の完了を待つため待ち状態へ。完了すると実行可能状態に戻る。",
+cx:["正しい。入出力完了という事象の発生を待つ。","実行可能状態は入出力完了後に遷移する、CPU割当てを待つ状態。","タスクは終了していないので誤り。","一般的な3状態(実行・実行可能・待ち)の遷移に含まれない。"]},
+{ch:"t5",q:"仮想記憶方式で、主記憶の容量が不足しページの置換えが多発して、システムの処理能力が急激に低下する現象はどれか。",c:["スラッシング","フラグメンテーション","デッドロック","ボトルネック"],ans:0,ex:"ページイン/ページアウトの多発で本来の処理が進まなくなる現象。",
+cx:["正しい。対策は主記憶の増設や同時実行プログラム数の削減。","フラグメンテーションは記憶領域が細切れになり利用効率が落ちる現象。","デッドロックは複数のタスクが互いの資源解放を待ち続けて停止する状態。","ボトルネックは性能を制約している箇所を指す一般用語。"]},
+{ch:"t5",q:"ページ置換えアルゴリズムのLRU方式で、置換え対象となるページはどれか。",c:["最も長い間参照されていないページ","最初に読み込まれたページ","参照回数が最も多いページ","最後に読み込まれたページ"],ans:0,ex:"LRU(Least Recently Used)は最も長く参照されていないページを追い出す。",
+cx:["正しい。「最後に使われてから最も時間が経った」ページを選ぶ。","最初に読み込まれた(最も古くから存在する)ページを追い出すのはFIFO方式。","よく使うページを追い出すのは非効率で、そのような方式は使われない。","直近に読み込んだページを追い出すのは局所性に反し不適切。"]},
+{ch:"t5",q:"OSSのライセンスのうち、改変して頒布する場合に派生物にも同一ライセンスの適用とソースコードの公開を求める、コピーレフトの代表的なライセンスはどれか。",c:["GPL","BSDライセンス","MITライセンス","Apacheライセンス"],ans:0,ex:"GPLはコピーレフト型。BSD・MIT・Apacheは非コピーレフト型。",
+cx:["正しい。派生物にもGPLが伝播するのが特徴。","BSDは公開義務のない緩いライセンス(著作権表示等が条件)。","MITも公開義務のない緩いライセンス。","Apacheも非コピーレフト型(特許条項を含む)。"]},
+{ch:"t5",q:"原始プログラム(ソースコード)全体を一括して機械語プログラムに翻訳するソフトウェアはどれか。",c:["コンパイラ","インタプリタ","リンカ","ローダ"],ans:0,ex:"コンパイラは一括翻訳。字句解析→構文解析→意味解析→最適化→コード生成の順に処理する。",
+cx:["正しい。実行前にまとめて翻訳するため実行時は高速。","インタプリタは1文ずつ解釈しながら実行する(Pythonなど)。","リンカは複数の目的プログラムやライブラリを結合して実行形式を作る。","ローダは実行プログラムを主記憶に配置する。"]},
+// --- ハードウェア ---
+{ch:"t6",q:"2つの入力が異なるときに1を出力し、同じときに0を出力する論理回路はどれか。",c:["XOR(排他的論理和)","AND","OR","NAND"],ans:0,ex:"XORは入力が異なるとき1。半加算器の「和」の計算にも使われる。",
+cx:["正しい。(0,1)と(1,0)のときだけ1を出力する。","ANDは両方の入力が1のときだけ1。","ORは少なくとも一方の入力が1なら1。","NANDは両方が1のときだけ0(ANDの否定)。"]},
+{ch:"t6",q:"1ビットの情報を記憶することができ、SRAMの記憶セルなどに用いられる回路はどれか。",c:["フリップフロップ","半加算器","デコーダ","マルチプレクサ"],ans:0,ex:"フリップフロップは状態を保持できる順序回路で、1ビットの記憶素子として働く。",
+cx:["正しい。入力がなくなっても状態を保持し続ける。","半加算器は1桁の2進加算を行う組合せ回路で、記憶機能はない。","デコーダは符号を解読して対応する出力線を選ぶ回路。","マルチプレクサは複数の入力から1つを選択して出力する回路。"]},
+{ch:"t6",q:"アナログ信号をデジタル化する際の処理を、実行する順に並べたものはどれか。",c:["標本化 → 量子化 → 符号化","量子化 → 標本化 → 符号化","符号化 → 標本化 → 量子化","標本化 → 符号化 → 量子化"],ans:0,ex:"一定間隔で値を取り出し(標本化)、離散値に近似し(量子化)、ビット列にする(符号化)。",
+cx:["正しい。PCMの基本手順。","量子化は標本化で取り出した値に対して行うため、順序が逆。","符号化は最後の工程。ビット列にするのは値が決まってから。","量子化(段階値への近似)を経てから符号化する。順序が誤り。"]},
+{ch:"t6",q:"IoT機器などで、物理量を検出して電気信号に変換する部品と、電気信号を機械的な動きに変換する部品の組合せとして適切なものはどれか。",c:["センサとアクチュエータ","アクチュエータとセンサ","A/D変換器とD/A変換器","エンコーダとデコーダ"],ans:0,ex:"検出=センサ(温度・加速度など)、駆動=アクチュエータ(モータなど)。",
+cx:["正しい。入力がセンサ、出力(駆動)がアクチュエータ。","役割が逆になっている。","A/D・D/A変換器は信号形式(アナログ⇔デジタル)の変換であり、検出や駆動そのものではない。","エンコーダ・デコーダは符号化・復号を行うものでここでの役割とは異なる。"]},
+// --- HI・マルチメディア ---
+{ch:"t7",q:"複数の選択肢の中から1つだけを選択させたい場合に用いるGUI部品として、最も適切なものはどれか。",c:["ラジオボタン","チェックボックス","テキストボックス","スクロールバー"],ans:0,ex:"ラジオボタンは択一選択に用いる。",
+cx:["正しい。1つを選ぶと他の選択が解除される。","チェックボックスは複数選択を許す場合に使う。","テキストボックスは自由入力用の部品。","スクロールバーは表示領域を移動するための部品。"]},
+{ch:"t7",q:"静止画像の圧縮方式のうち、非可逆圧縮であり、写真などの自然画像に適したファイル形式はどれか。",c:["JPEG","PNG","BMP","SVG"],ans:0,ex:"JPEGは非可逆圧縮で写真向き。圧縮率は高いが完全には元に戻せない。",
+cx:["正しい。人間の目に付きにくい情報を削って高圧縮を実現する。","PNGは可逆圧縮で、透過もサポートする。","BMPは基本的に無圧縮の形式。","SVGはXMLベースのベクタ形式で、拡大しても劣化しない。"]},
+{ch:"t7",q:"現実の風景にコンピュータで生成した情報を重ね合わせて表示する技術はどれか。",c:["AR(拡張現実)","VR(仮想現実)","レンダリング","モーフィング"],ans:0,ex:"ARは実世界+デジタル情報の重ね合わせ。",
+cx:["正しい。スマートフォンのカメラ映像に情報を重ねる応用が代表例。","VRは利用者を仮想空間に没入させる技術。","レンダリングは数値データから画像を生成する処理。","モーフィングはある画像から別の画像へ滑らかに変形させる技術。"]},
+{ch:"t7",q:"横1,000画素、縦800画素、1画素24ビットで表現する非圧縮の画像1枚のデータ量は、およそ何Mバイトか。",c:["2.4","0.8","19.2","7.2"],ans:0,ex:"1000×800×3バイト = 2,400,000バイト = 2.4Mバイト(24ビット=3バイト)。",
+cx:["正しい。24ビット=3バイトに換算してから掛ける。","1画素1バイトで計算した値。24ビット=3バイト。","19.2はMビットで計算した値(2.4Mバイト×8)。単位に注意。","式 1000×800×3 と一致しない。"]},
+// --- データベース ---
+{ch:"t8",q:"関係データベースの主キーの性質として、適切なものはどれか。",c:["表の中の行を一意に識別でき、NULLは許されない","他の表の行を参照するための列である","値の重複が許される","検索を高速化するための索引である"],ans:0,ex:"主キーは一意性制約+NULL不可(非NULL制約)。",
+cx:["正しい。行を特定するための鍵なので空値も重複も許されない。","他表の主キーを参照する列は外部キー。","一意性が主キーの本質であり、重複は許されない。","検索高速化のための仕組みはインデックス(索引)。"]},
+{ch:"t8",q:"関係データベースの表を正規化する主な目的はどれか。",c:["データの重複や更新時の矛盾を防ぐ","検索処理を高速化する","データを暗号化して機密性を高める","表の数を減らして管理を容易にする"],ans:0,ex:"正規化は冗長性を排除して更新時異状を防ぐのが目的。",
+cx:["正しい。同じ情報を1か所で管理することで矛盾を防ぐ。","正規化すると結合が増え、検索はむしろ遅くなることがある(そのため意図的に非正規化する場合もある)。","暗号化とは無関係。","正規化は表を分割するため、表の数はむしろ増える。"]},
+{ch:"t8",q:"SQLで、グループ化した結果に対して条件を指定するために用いる句はどれか。",c:["HAVING","WHERE","ORDER BY","DISTINCT"],ans:0,ex:"WHEREは行に対する条件、HAVINGはGROUP BYの集計結果に対する条件。",
+cx:["正しい。例: HAVING COUNT(*) >= 10。","WHEREはグループ化の前に個々の行を絞り込む条件。集計関数は書けない。","ORDER BYは結果の並べ替えを指定する句。","DISTINCTは重複行を除いて取り出す指定。"]},
+{ch:"t8",q:"トランザクションのACID特性のうち、「トランザクションの処理がすべて実行されるか、まったく実行されないかのいずれかで終了する」性質はどれか。",c:["原子性(Atomicity)","一貫性(Consistency)","独立性(Isolation)","耐久性(Durability)"],ans:0,ex:"原子性。中途半端な状態を残さない性質で、障害時はロールバックで実現する。",
+cx:["正しい。「全か無か」の性質。","一貫性は、実行後もデータの整合性(制約)が保たれる性質。","独立性は、並行実行しても互いに干渉しない性質。","耐久性は、完了した結果が障害でも失われない性質。"]},
+{ch:"t8",q:"データベースの媒体障害からの回復において、バックアップファイルをリストアした後に、ログの更新後情報を使って障害発生直前の状態に戻す操作はどれか。",c:["ロールフォワード","ロールバック","コミット","チェックポイント"],ans:0,ex:"媒体障害はバックアップ+更新後ログでロールフォワード。",
+cx:["正しい。バックアップ時点から前方(障害直前)へ更新をやり直す。","ロールバックは更新前ログで取り消す操作。トランザクション障害時に使う。","コミットはトランザクションの更新を確定させる操作。","チェックポイントは回復の起点を作るために、メモリ上の更新をディスクに反映する処理。"]},
+// --- ネットワーク ---
+{ch:"t9",q:"TCP/IPネットワークで、ドメイン名とIPアドレスの対応付けを行うプロトコル(仕組み)はどれか。",c:["DNS","DHCP","ARP","NTP"],ans:0,ex:"DNSは名前解決を行う。",
+cx:["正しい。ドメイン名⇔IPアドレスの変換を行う。","DHCPはIPアドレスなどのネットワーク設定を自動配布する仕組み。","ARPはIPアドレスからMACアドレスを求めるプロトコル。","NTPは時刻同期のプロトコル。"]},
+{ch:"t9",q:"電子メールの送信やメールサーバ間の転送に用いられるプロトコルはどれか。",c:["SMTP","POP3","IMAP","FTP"],ans:0,ex:"送信・転送はSMTP(ポート25)。",
+cx:["正しい。クライアントからの送信にもサーバ間の転送にも使われる。","POP3は受信用。メールを端末にダウンロードして管理する。","IMAPも受信用。メールをサーバ上に置いたまま複数端末から管理できる。","FTPはファイル転送のプロトコル。"]},
+{ch:"t9",q:"IPv4アドレスにおいて、サブネットマスクが 255.255.255.0 のネットワークで、実際にホスト(機器)に割り当てられるアドレスの数はいくつか。",c:["254","256","255","252"],ans:0,ex:"ホスト部8ビット=256通りから、ネットワークアドレスとブロードキャストアドレスを除いた254個。",
+cx:["正しい。2^8−2=254。","256はホスト部のビットパターンの総数。うち2つは割当て不可。","ブロードキャストアドレスしか除いていない誤り。ネットワークアドレスも除く。","除く数を誤った値。除くのは全0と全1の2つだけ。"]},
+{ch:"t9",q:"プライベートIPアドレスをもつ複数の端末が、1つのグローバルIPアドレスを共有してインターネットへアクセスできるようにする技術はどれか。",c:["NAPT(IPマスカレード)","DNS","VLAN","スイッチング"],ans:0,ex:"NAPTはIPアドレスに加えてポート番号も変換することで、複数台が1つのグローバルIPを共有できる。",
+cx:["正しい。家庭用ルータで使われている仕組み。","DNSは名前解決の仕組みで、アドレス変換は行わない。","VLANはスイッチ上でLANを仮想的に分割する技術。","スイッチングはMACアドレスに基づくフレーム転送の一般的な用語。"]},
+{ch:"t9",q:"100Mビット/秒の回線を使って1Gバイトのデータを転送するのに必要な時間は、回線利用率を50%とすると何秒か。",c:["160","80","20","10"],ans:0,ex:"1Gバイト=8Gビット=8,000Mビット。実効速度は100×0.5=50Mビット/秒。8,000÷50=160秒。",
+cx:["正しい。バイト→ビットの換算(×8)と利用率の両方を反映する。","80秒は利用率100%とした場合(8,000÷100)。","20秒はバイトのまま計算した値(1,000÷50)。ビット換算を忘れている。","ビット換算と利用率の両方を反映していない値(1,000÷100)。"]},
+// --- ネットワーク詳説(インフラ) ---
+{ch:"t9x",q:"TCPのコネクション確立(3ウェイハンドシェイク)におけるパケットのやり取りの順序として、適切なものはどれか。",c:["SYN → SYN+ACK → ACK","ACK → SYN → SYN+ACK","SYN → ACK → SYN+ACK","SYN+ACK → SYN → ACK"],ans:0,ex:"接続要求(SYN)→承諾+逆方向の接続要求(SYN+ACK)→確認応答(ACK)の3回で確立する。",
+cx:["正しい。クライアントのSYNから始まる3回のやり取り。","ACKは相手からの要求に対する確認応答なので、最初には送られない。","2番目はサーバからのSYN+ACK。ACK単独が先に来ることはない。","SYN+ACKはクライアントのSYNへの応答であり、最初には送られない。"]},
+{ch:"t9x",q:"受信側が受け取り可能なデータ量(ウィンドウサイズ)を送信側に通知し、受信バッファのあふれを防ぐTCPの仕組みはどれか。",c:["フロー制御","輻輳制御","再送制御","順序制御"],ans:0,ex:"フロー制御は受信側の処理能力に合わせて送信量を調整する。ネットワークの混雑に合わせるのは輻輳制御。",
+cx:["正しい。ウィンドウサイズの範囲内ならACKを待たずに連続送信できる。","輻輳制御はネットワーク側の混雑を避けるための送信量調整(スロースタートなど)。","再送制御はACKが返らないデータを送り直す仕組み。","順序制御はシーケンス番号によりデータを正しい順に並べ直す仕組み。"]},
+{ch:"t9x",q:"キャッシュに情報がないとき、フルサービスリゾルバ(キャッシュDNSサーバ)が www.example.co.jp の名前解決で最初に問い合わせるサーバはどれか。",c:["ルートDNSサーバ","jpドメインを管理するDNSサーバ","example.co.jpの権威DNSサーバ","プロキシサーバ"],ans:0,ex:"ルート→TLD(jp)→権威サーバの順に反復問合せでたどる。",
+cx:["正しい。階層の頂点であるルートから順にたどる。","jpのサーバはルートから教えてもらった後、2番目に問い合わせる。","権威DNSサーバは最後に問い合わせる、答え(Aレコード)を持つサーバ。","プロキシサーバはWebアクセスの代理であり、名前解決の階層とは無関係。"]},
+{ch:"t9x",q:"HTTPのステータスコード404が示す意味はどれか。",c:["指定されたリソースが見つからない","リクエストは正常に処理された","サーバ内部でエラーが発生した","アクセス権がなく拒否された"],ans:0,ex:"404 Not Found。URLの誤りや削除済みページへのアクセスで返される。",
+cx:["正しい。Not Found。","正常応答は200 OK。","サーバ内部のエラーは500 Internal Server Error。","アクセス拒否は403 Forbidden。"]},
+{ch:"t9x",q:"HTTPSの通信で、データ本体の暗号化に共通鍵暗号を使い、その共通鍵の受け渡しに公開鍵暗号を使う主な理由はどれか。",c:["共通鍵暗号の処理の速さと、公開鍵暗号の安全な鍵共有を両立できるから","公開鍵暗号のほうが共通鍵暗号より高速だから","共通鍵暗号には鍵が不要だから","公開鍵暗号は大量データの暗号化に適しているから"],ans:0,ex:"ハイブリッド暗号方式。大量のデータは高速な共通鍵で、鍵配送問題は公開鍵で解決する。",
+cx:["正しい。両方式の長所を組み合わせている。","逆。公開鍵暗号は共通鍵暗号よりはるかに低速。","共通鍵暗号も鍵は必要で、むしろその鍵をどう安全に渡すかが課題。","公開鍵暗号は低速なため、大量データの暗号化には不向き。"]},
+{ch:"t9x",q:"WebブラウザがHTMLを解釈して構築する、文書の論理構造を表す木構造はどれか。",c:["DOM","CSSOM","ルーティングテーブル","スキーマ"],ans:0,ex:"HTML→DOM、CSS→CSSOMを構築し、統合したレンダリングツリーからレイアウト・描画を行う。",
+cx:["正しい。JavaScriptはDOMを操作することでページを動的に書き換える。","CSSOMはCSSから構築されるスタイル情報の木。","ルーティングテーブルはルータが経路選択に使う表。","スキーマはデータベースの構造定義。"]},
+{ch:"t9x",q:"利用者に地理的に近い拠点のサーバから画像などの静的コンテンツを配信し、表示の高速化と本来のサーバの負荷軽減を図る仕組みはどれか。",c:["CDN","DMZ","VPN","RAID"],ans:0,ex:"CDN(コンテンツデリバリネットワーク)。世界各地のキャッシュサーバから配信する。",
+cx:["正しい。大手サイトの画像・動画配信で広く使われる。","DMZは外部公開サーバを置くネットワーク上の区域。","VPNは公衆網上に作る暗号化された仮想専用線。","RAIDは複数ディスクによる冗長化・高速化の技術。"]},
+// --- セキュリティ ---
+{ch:"t10",q:"情報セキュリティの3要素(CIA)のうち、「認められた者だけが情報にアクセスできる」ことを確実にする特性はどれか。",c:["機密性","完全性","可用性","真正性"],ans:0,ex:"機密性(Confidentiality)。暗号化やアクセス制御で実現する。",
+cx:["正しい。Confidentiality。","完全性は情報が改ざん・破壊されていないこと。","可用性は必要なときに使えること。","真正性は利用者や情報が本物であること(3要素には含まれない追加要素)。"]},
+{ch:"t10",q:"感染するとPC内のファイルを暗号化し、復元と引換えに金銭を要求するマルウェアはどれか。",c:["ランサムウェア","キーロガー","ワーム","スパイウェア"],ans:0,ex:"ランサム(身代金)ウェア。オフラインのバックアップが有効な備え。",
+cx:["正しい。近年は窃取データの暴露で脅す二重恐喝型も多い。","キーロガーはキーボード入力を密かに記録するもの。","ワームはネットワーク経由で自己増殖するマルウェア。","スパイウェアは利用者の情報を密かに収集して外部へ送るもの。"]},
+{ch:"t10",q:"Webアプリケーションの入力フィールドに悪意のあるSQL文の断片を入力し、データベースを不正に操作する攻撃はどれか。",c:["SQLインジェクション","クロスサイトスクリプティング","DDoS攻撃","フィッシング"],ans:0,ex:"対策はプレースホルダ(バインド機構)の利用や入力のエスケープ処理。",
+cx:["正しい。入力値がSQL文の一部として解釈されることを悪用する。","XSSは悪意のスクリプトを利用者のブラウザ上で実行させる攻撃。","DDoSは多数の踏み台からの大量アクセスでサービスを妨害する攻撃。","フィッシングは偽サイト・偽メールで認証情報などを詐取する攻撃。"]},
+{ch:"t10",q:"公開鍵暗号方式で、送信者が受信者に機密のメッセージを送るとき、暗号化に使う鍵はどれか。",c:["受信者の公開鍵","送信者の公開鍵","受信者の秘密鍵","送信者の秘密鍵"],ans:0,ex:"受信者の公開鍵で暗号化すれば、対応する秘密鍵を持つ受信者だけが復号できる。",
+cx:["正しい。復号できるのは対の秘密鍵を持つ受信者だけ。","送信者の公開鍵で暗号化すると、復号できるのは送信者自身になってしまう。","受信者の秘密鍵は受信者だけが持つもので、送信者は使えない。","送信者の秘密鍵で暗号化するのはデジタル署名(誰でも公開鍵で検証できる)。"]},
+{ch:"t10",q:"デジタル署名によって確認できることの組合せとして、適切なものはどれか。",c:["メッセージが改ざんされていないことと、送信者が本人であること","メッセージが盗聴されていないことと、送信者が本人であること","メッセージが改ざんされていないことと、受信者が本人であること","通信経路が暗号化されていることと、否認防止"],ans:0,ex:"署名は完全性(改ざん検知)と真正性・否認防止を提供する。機密性は提供しない。",
+cx:["正しい。ハッシュ値の照合で改ざんを検知し、秘密鍵の所有で本人性を確認する。","盗聴の防止(機密性)は暗号化の役割で、署名だけでは実現されない。","署名が証明するのは受信者ではなく送信者の本人性。","署名自体は経路を暗号化しない。経路の暗号化はTLSなどの役割。"]},
+{ch:"t10",q:"他のWebサイトから流出した利用者IDとパスワードの一覧を入手し、パスワードの使い回しを狙って別のサイトへのログインを試みる攻撃はどれか。",c:["パスワードリスト攻撃","ブルートフォース攻撃","辞書攻撃","リバースブルートフォース攻撃"],ans:0,ex:"対策はサービスごとに異なるパスワードの使用や多要素認証。",
+cx:["正しい。実在の組合せを使うため成功率が高い。","ブルートフォースはパスワードを総当たりで試す攻撃。","辞書攻撃はよく使われる単語や文字列を候補として試す攻撃。","リバースブルートフォースはパスワードを固定してIDの方を変えながら試す攻撃。"]},
+{ch:"t10",q:"インターネットと内部ネットワークの中間に設け、外部に公開するWebサーバやメールサーバを設置するネットワーク領域はどれか。",c:["DMZ","VPN","DNS","SOC"],ans:0,ex:"DMZ(非武装地帯)。公開サーバが侵害されても内部LANへの被害拡大を防ぐ。",
+cx:["正しい。ファイアウォールで内外から分離した区域。","VPNは公衆網上に作る暗号化された仮想専用線。","DNSは名前解決の仕組みで、ネットワーク領域ではない。","SOCはセキュリティを常時監視する組織であり、領域ではない。"]},
+// --- 開発技術 ---
+{ch:"t11",q:"システム開発の上流から下流へ工程を順に進め、原則として前工程への後戻りをしない開発モデルはどれか。",c:["ウォータフォールモデル","スパイラルモデル","プロトタイピングモデル","アジャイル開発"],ans:0,ex:"工程管理はしやすいが、仕様変更への対応や手戻りに弱い。",
+cx:["正しい。滝のように上流から下流へ流れるモデル。","スパイラルモデルはサブシステムごとに設計→開発→評価を繰り返して拡大する。","プロトタイピングは試作品で早期に利用者の確認を得るモデル。","アジャイルは短い反復で動くソフトウェアを頻繁にリリースする開発。"]},
+{ch:"t11",q:"プログラムの外部から見た振る舞いを変えずに、内部構造を整理・改善する作業はどれか。",c:["リファクタリング","リバースエンジニアリング","デバッグ","リグレッションテスト"],ans:0,ex:"XPのプラクティスの一つ。テストで振る舞いの不変を確認しながら行う。",
+cx:["正しい。保守性・可読性の向上が目的。","リバースエンジニアリングは既存ソフトから設計情報を導き出すこと。","デバッグは誤り(バグ)を発見・修正する作業で、振る舞い自体を直す。","リグレッションテストは修正が他の部分に影響していないか確認するテスト。"]},
+{ch:"t11",q:"ブラックボックステストにおけるテストケースの設計技法はどれか。",c:["同値分割と境界値分析","命令網羅と分岐網羅","ウォークスルー","インスペクション"],ans:0,ex:"ブラックボックステストは入出力仕様に着目する。",
+cx:["正しい。入力を有効・無効のクラスに分け、境界とその前後を重点的に試す。","命令網羅・分岐網羅は内部ロジックに着目するホワイトボックステストの基準。","ウォークスルーは作成者主体で行うレビュー技法であり、テストケース設計技法ではない。","インスペクションは責任者(モデレータ)を置く公式なレビュー技法。"]},
+{ch:"t11",q:"オブジェクト指向における「カプセル化」の説明として、適切なものはどれか。",c:["データとそれを操作するメソッドを一体化し、内部構造を外部から隠蔽する","既存クラスの性質を引き継いで新しいクラスを定義する","同じメッセージに対してオブジェクトごとに異なる振る舞いをさせる","複数のクラスに共通する性質を抽出して上位クラスを作る"],ans:0,ex:"カプセル化(情報隠蔽)。内部変更の影響を外部に及ぼしにくくする。",
+cx:["正しい。外部には必要なインタフェースだけを公開する。","これは継承(インヘリタンス)の説明。","これはポリモーフィズム(多相性)の説明。","これは汎化の説明。"]},
+{ch:"t11",q:"モジュールの結合テストをトップダウンで行うときに必要となる、未完成の下位モジュールの代替はどれか。",c:["スタブ","ドライバ","エミュレータ","シミュレータ"],ans:0,ex:"トップダウンテストでは下位の代替=スタブ、ボトムアップテストでは上位の代替=ドライバ。",
+cx:["正しい。呼び出される側の簡易な代替品。","ドライバは下位モジュールを呼び出す上位側の代替(ボトムアップテストで使用)。","エミュレータは別のハードウェアの動作を模倣するもの。","シミュレータは実環境を模擬してシステムの挙動を確かめるもの。"]},
+// --- プロジェクトマネジメント ---
+{ch:"m12",q:"プロジェクトの成果物や作業を階層的に細分化し、作業の漏れを防ぎ見積りや分担の単位を明確にする図はどれか。",c:["WBS","ガントチャート","パレート図","E-R図"],ans:0,ex:"WBS(Work Breakdown Structure)。最下位の管理単位をワークパッケージという。",
+cx:["正しい。トップダウンに分解して全作業を洗い出す。","ガントチャートは作業ごとの期間を横棒で表す進捗管理の図。","パレート図は値の大きい順の棒グラフと累積比率の折れ線で重点を把握する図。","E-R図はデータの実体と関連をモデル化する図。"]},
+{ch:"m12",q:"アローダイアグラムにおけるクリティカルパスの説明として、適切なものはどれか。",c:["所要日数が最長となる経路であり、この経路上の作業の遅れは全体の遅れに直結する","所要日数が最短となる経路である","コストが最大となる作業の集合である","並行して実行できる作業の組合せである"],ans:0,ex:"クリティカルパスは最長経路で余裕日数が0。工期短縮はこの経路上の作業を対象にする。",
+cx:["正しい。余裕(フロート)がないため重点管理の対象になる。","最短ではなく最長の経路。プロジェクト全体の所要期間を決める。","コストとは無関係。日数で決まる。","並行作業の組合せそのものを指す用語ではない。"]},
+{ch:"m12",q:"ソフトウェアの規模を、入出力画面やファイルの数など機能の数と複雑さに基づいて見積る手法はどれか。",c:["ファンクションポイント法","類推見積り","プログラムステップ法","デルファイ法"],ans:0,ex:"機能量に着目するため、開発言語に依存せず利用者にも説明しやすい。",
+cx:["正しい。外部入出力・内部ファイルなどを点数化する。","類推見積りは過去の類似プロジェクトの実績から見積る手法。","プログラムステップ法はソースコードの行数を基準にする手法。","デルファイ法は専門家へのアンケートを繰り返して意見を収束させる手法。"]},
+{ch:"m12",q:"プロジェクトのリスク対応のうち、保険をかけたり業務を外部に委託したりして、リスクの影響を第三者に移す方法はどれか。",c:["リスク移転(転嫁)","リスク回避","リスク低減(軽減)","リスク受容"],ans:0,ex:"移転(転嫁)は保険・アウトソーシングが代表例。",
+cx:["正しい。影響の負担を第三者と分担・移管する。","回避はリスクの原因そのものを取り除く・活動をやめる対応。","低減は対策により発生確率や影響度を下げる対応。","受容は対策を取らず受け入れる(発生時の備えは用意する)対応。"]},
+// --- サービスマネジメント ---
+{ch:"m13",q:"ITサービスの提供者と利用者の間で、稼働率や応答時間などのサービス品質を定量的に合意した文書はどれか。",c:["SLA","RFP","NDA","SOW"],ans:0,ex:"SLA(Service Level Agreement)。達成状況を監視・改善する活動がSLM。",
+cx:["正しい。サービスレベルの合意書。","RFPは調達時にベンダへ提案を依頼する文書。","NDAは秘密保持契約。","SOWは作業範囲記述書で、品質の定量的合意そのものではない。"]},
+{ch:"m13",q:"ITサービスマネジメントにおけるインシデント管理の主な目的はどれか。",c:["サービスを可能な限り速やかに復旧させ、事業への影響を最小限にする","障害の根本原因を究明し、再発を防止する","変更要求を評価し、承認する","構成品目の情報を正確に維持する"],ans:0,ex:"インシデント管理は迅速な復旧が目的(暫定対応でよい)。",
+cx:["正しい。回避策による暫定復旧も含まれる。","根本原因の究明と再発防止は問題管理の役割。","変更要求(RFC)の評価・承認は変更管理の役割。","構成品目(CI)の情報維持は構成管理の役割。"]},
+{ch:"m13",q:"停電時に、コンピュータに短時間電力を供給し、安全にシャットダウンする時間を確保するための装置はどれか。",c:["UPS","サージプロテクタ","自家発電装置","ブレーカ"],ans:0,ex:"UPS(無停電電源装置)はバッテリで短時間の電力を供給する。",
+cx:["正しい。瞬断対策と安全な停止のための装置。","サージプロテクタは落雷などによる過電圧から機器を保護する装置。","自家発電装置は長時間の電力供給用(起動までの間はUPSでつなぐ)。","ブレーカは過電流を遮断する装置で、電力は供給しない。"]},
+{ch:"m13",q:"システム監査人に最も求められる要件はどれか。",c:["被監査部門から独立し、客観的な立場で評価すること","被監査部門の業務に精通し、その部門に所属していること","監査対象システムを自ら開発した経験があること","経営者の指示どおりの結論を出すこと"],ans:0,ex:"監査人の独立性・客観性が最重要。指摘には監査証拠の裏付けが必要。",
+cx:["正しい。外観上も精神上も独立していることが求められる。","被監査部門に所属していては独立性を欠く。","自ら開発したシステムの監査は自己点検となり、客観性を欠く。","監査は客観的な評価であり、依頼者の意向に沿った結論を出すことではない。"]},
+// --- システム戦略 ---
+{ch:"s14",q:"クラウドサービスの分類のうち、アプリケーションソフトウェアの機能をネットワーク経由で提供するものはどれか。",c:["SaaS","PaaS","IaaS","DaaS"],ans:0,ex:"SaaSはアプリまで提供。PaaSは実行基盤まで、IaaSはインフラまで。",
+cx:["正しい。利用者はアプリをそのまま利用する(例: Webメール)。","PaaSはアプリの開発・実行基盤までを提供し、アプリは利用者が用意する。","IaaSはサーバ・ストレージ・ネットワークなどインフラのみを提供する。","DaaSは仮想デスクトップ環境を提供するサービス。"]},
+{ch:"s14",q:"システムの調達において、発注側がベンダに対して、調達対象システムの概要や要件を示し、提案書の提出を依頼する文書はどれか。",c:["RFP(提案依頼書)","RFI(情報提供依頼書)","SLA","見積書"],ans:0,ex:"RFPは提案依頼書。提案書・見積書はベンダ側が作成する。",
+cx:["正しい。要件・調達条件・評価基準などを示す。","RFIはRFPの前段階で、製品情報や実績などの情報提供を依頼する文書。","SLAはサービス品質の合意書で、調達依頼の文書ではない。","見積書は依頼を受けたベンダ側が作成する文書。"]},
+{ch:"s14",q:"要件定義で明確にする要件のうち、性能・可用性・セキュリティのように品質や制約に関する要件はどれか。",c:["非機能要件","機能要件","業務要件","移行要件"],ans:0,ex:"非機能要件の定義漏れは性能問題などの原因になる。",
+cx:["正しい。「どれだけうまく動くか」に関する要件。","機能要件は「何ができるか」というシステムの機能に関する要件。","業務要件は業務のあるべき姿・業務フローに関する要件。","移行要件はデータ移行・切替えに関する要件で、性能等の総称ではない。"]},
+{ch:"s14",q:"人間がPC上で行っている定型的な事務作業を、ソフトウェアのロボットによって自動化する仕組みはどれか。",c:["RPA","BPR","CRM","ERP"],ans:0,ex:"RPA(Robotic Process Automation)。",
+cx:["正しい。転記・入力などの定型作業の自動化に向く。","BPRは業務プロセスを抜本的に再設計する取組み。","CRMは顧客関係管理(顧客情報の活用)の仕組み。","ERPは会計・人事・生産などの経営資源を統合管理するパッケージ。"]},
+// --- 経営戦略・法務 ---
+{ch:"s15",q:"自社の強み・弱みと、外部環境の機会・脅威を整理して経営環境を分析する手法はどれか。",c:["SWOT分析","PPM","ABC分析","RFM分析"],ans:0,ex:"SWOT分析。内部要因と外部要因に分けて分析する。",
+cx:["正しい。Strength・Weakness・Opportunity・Threatの4象限。","PPMは市場成長率×市場占有率で事業を4分類する手法。","ABC分析は売上高などの重要度で対象を層別する手法。","RFM分析は最終購買日・頻度・金額で顧客を分析する手法。"]},
+{ch:"s15",q:"固定費が3,000万円、変動費率が0.6の企業における損益分岐点売上高は何万円か。",c:["7,500","5,000","1,800","4,800"],ans:0,ex:"損益分岐点売上高 = 固定費÷(1−変動費率) = 3,000÷0.4 = 7,500万円。",
+cx:["正しい。限界利益率(1−0.6=0.4)で固定費を割る。","3,000÷0.6の値。割るのは変動費率ではなく(1−変動費率)。","3,000×0.6の値で、式に基づいていない。","式 3,000÷0.4 と一致しない。"]},
+{ch:"s15",q:"著作権に関する記述として、適切なものはどれか。",c:["著作物を創作した時点で権利が自動的に発生し、登録は不要である","特許庁に出願し、審査を経て登録されることで発生する","プログラムのアルゴリズムやプログラム言語も保護対象である","保護期間は著作者の生存中に限られる"],ans:0,ex:"著作権は無方式主義で創作時に自動発生する。",
+cx:["正しい。無方式主義という。","出願・審査・登録が必要なのは特許権など産業財産権。","アルゴリズム・プログラム言語・規約は著作権の保護対象外。","保護期間は原則として著作者の死後70年まで存続する。"]},
+{ch:"s15",q:"労働者派遣契約における指揮命令関係と雇用関係の組合せとして、適切なものはどれか。",c:["指揮命令は派遣先、雇用関係は派遣元にある","指揮命令は派遣元、雇用関係は派遣先にある","指揮命令も雇用関係も派遣先にある","指揮命令も雇用関係も派遣元にある"],ans:0,ex:"派遣労働者は派遣元と雇用契約を結び、派遣先の指揮命令を受けて働く。",
+cx:["正しい。給与の支払いは雇用関係のある派遣元が行う。","関係が逆になっている。","雇用関係は派遣元にある。両方が派遣先にあるのは直接雇用。","指揮命令は現場である派遣先が行う。両方が派遣元なのは請負に近い形。"]},
+{ch:"s15",q:"他人の利用者IDとパスワードを無断で使用してインターネット経由でサーバにログインする行為を禁止・処罰する法律はどれか。",c:["不正アクセス禁止法","不正競争防止法","個人情報保護法","プロバイダ責任制限法"],ans:0,ex:"情報を盗まなくても、なりすましてアクセスした時点で違法となる。",
+cx:["正しい。不正取得・不正保管、助長行為(他人のIDの無断提供)も処罰対象。","不正競争防止法は営業秘密の不正取得などを禁止する法律。","個人情報保護法は個人情報の適正な取扱いを定める法律。","プロバイダ責任制限法は権利侵害情報に関する事業者の責任範囲や発信者情報開示を定める法律。"]},
+// --- 科目B ---
+{ch:"b16",q:"次の擬似言語プログラムを実行したとき、出力される値はどれか。\n\n整数型: x ← 0\nfor (i を 1 から 4 まで 1 ずつ増やす)\n  x ← x + i\nendfor\nxを出力する",c:["10","6","4","24"],ans:0,ex:"x に 1+2+3+4 を順に加算するので 10。",
+cx:["正しい。1+2+3+4=10。","6は1〜3の和。ループ範囲「4まで」を読み落とした値。","4は最後のiの値のみ。加算の累積を見落としている。","24は1×2×3×4の積。加算(+)を乗算と誤読した値。"]},
+{ch:"b16",q:"関数 f(n) が「n ≦ 1 のとき 1 を返し、それ以外は n × f(n−1) を返す」と定義されているとき、f(4) の値はどれか。",c:["24","12","6","4"],ans:0,ex:"再帰で階乗を計算している。f(4)=4×3×2×1=24。",
+cx:["正しい。f(4)=4×f(3)=4×3×f(2)=4×3×2×f(1)=24。","12は4×3で止めた値。再帰は基底(n≦1)まで続く。","6はf(3)=3!の値。","4は再帰を展開していない値。"]},
+{ch:"b16",q:"整列済みの配列 {2, 5, 8, 11, 14, 17, 20} から2分探索法で 17 を探すとき、最初に比較される要素はどれか。",c:["11","2","17","14"],ans:0,ex:"2分探索は中央の要素から比較する。要素数7の中央は4番目の11。",
+cx:["正しい。17>11なので次は右半分{14,17,20}の中央である17を調べる。","先頭から順に比較するのは線形探索。","17は2回目の比較で調べられる要素。","14は中央(4番目)ではなく5番目の要素。"]},
+{ch:"b16",q:"標的型攻撃メールへの対応として、従業員が添付ファイルを開いてしまいマルウェア感染が疑われるとき、最初に取るべき行動として最も適切なものはどれか。",c:["PCをネットワークから切り離し、速やかに管理部門へ報告する","PCを再起動して様子を見る","自分でウイルス対策ソフトを購入してインストールする","メールを削除して業務を続ける"],ans:0,ex:"被害拡大防止(隔離)と報告・連絡が最優先。",
+cx:["正しい。感染拡大の防止と、組織としての対応(CSIRT等)につなげる。","再起動は感染の痕跡(証拠)を失わせたり、動作を進めたりする恐れがある。","自己判断での対処は不適切。まず組織のルールに従い報告する。","メールは調査の証拠になるため削除してはならない。放置は被害を拡大させる。"]},
+{ch:"b16",q:"情報セキュリティにおける「最小権限の原則」の説明として、適切なものはどれか。",c:["利用者には業務の遂行に必要な最小限のアクセス権だけを与える","全利用者に同じ権限を与えて管理を簡素化する","管理者権限を全員に与えて利便性を高める","権限は一度付与したら変更しない"],ans:0,ex:"必要最小限の権限付与により、事故・不正時の被害範囲を限定する。",
+cx:["正しい。異動・退職時の見直し(棚卸し)とセットで運用する。","業務に不要な権限まで与えることになり、リスクが増大する。","管理者権限の乱用・悪用のリスクが極めて高く、最も避けるべき運用。","業務内容の変化に応じて権限は見直す必要がある。"]}
+];
+</script>
+
+<script>
+// ============================================================
+// アプリロジック
+// ============================================================
+const CAT_COLOR = {tech:"var(--tech)", mgmt:"var(--mgmt)", strat:"var(--strat)", kamokub:"var(--kamokub)"};
+const screenEl = document.getElementById("screen");
+const readChapters = new Set();        // 既読の章(セッション内)
+const quizHistory = [];                // {score, total, date}
+let currentChapter = 0;
+let quiz = null;                       // {items, index, answers[], answered}
+
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function setNav(name){
+  ["home","lecture","quiz"].forEach(n=>{
+    document.getElementById("nav-"+n).classList.toggle("active", n===name);
+  });
+}
+function go(name){
+  if(name==="home") renderHome();
+  else if(name==="lecture") renderLecture(currentChapter);
+  else renderQuizStart();
+}
+
+/* ---------- ホーム ---------- */
+function renderHome(){
+  setNav("home");
+  const best = quizHistory.length ? Math.max(...quizHistory.map(h=>h.score)) : null;
+  const last = quizHistory.length ? quizHistory[quizHistory.length-1] : null;
+  screenEl.innerHTML = `
+  <section class="hero">
+    <div class="exam">基本情報技術者試験(FE)</div>
+    <h2>講義で理解し、クイズで確かめる。<br>合格までの往復学習アプリ。</h2>
+    <p>シラバスのテクノロジ系・マネジメント系・ストラテジ系の全${LECTURES.length}章の講義(TCP・DNS・Web表示の内部処理まで踏み込んだインフラ詳説を含む)と、全分野${QUESTIONS.length}問の問題バンクを内蔵。すべての知識はこのファイルの中にあり、オフラインで動作します。</p>
+    <div class="mode-grid">
+      <button class="mode-card" onclick="go('lecture')">
+        <div class="tag">LECTURE</div>
+        <h3>講義パート</h3>
+        <p>全${LECTURES.length}章。基礎理論からネットワーク詳説・セキュリティ、マネジメント、法務、科目B対策まで、試験範囲を体系的に解説。</p>
+      </button>
+      <button class="mode-card quiz" onclick="go('quiz')">
+        <div class="tag">QUIZ</div>
+        <h3>4択クイズ(10問)</h3>
+        <p>全${QUESTIONS.length}問の問題バンクから毎回ランダムに10問を出題。即時採点+全選択肢の解説付き。</p>
+      </button>
+    </div>
+    <div class="stats">
+      読了した章: <strong>${readChapters.size} / ${LECTURES.length}</strong> 章
+      &nbsp;|&nbsp; クイズ挑戦回数: <strong>${quizHistory.length}</strong> 回
+      ${best!==null ? `&nbsp;|&nbsp; 最高得点: <strong>${best} / 10</strong>` : ""}
+      ${last ? `&nbsp;|&nbsp; 直近: <strong>${last.score} / 10</strong>` : ""}
+      <br><span style="font-size:.78rem">※学習記録はこのタブを開いている間のみ保持されます(ページを再読込するとリセットされます)。</span>
+    </div>
+  </section>`;
+}
+
+/* ---------- 講義 ---------- */
+function renderLecture(idx){
+  setNav("lecture");
+  currentChapter = idx;
+  const ch = LECTURES[idx];
+  readChapters.add(ch.id);
+  const groups = [["tech","テクノロジ系"],["mgmt","マネジメント系"],["strat","ストラテジ系"],["kamokub","科目B対策"]];
+  let toc = "";
+  groups.forEach(([cat,label])=>{
+    toc += `<div class="toc-group">${label}</div>`;
+    LECTURES.forEach((c,i)=>{
+      if(c.cat!==cat) return;
+      toc += `<button style="--c:${CAT_COLOR[cat]}" class="${i===idx?'active':''} ${readChapters.has(c.id)?'done':''}"
+        onclick="renderLecture(${i})"><span class="no">第${i+1}章</span><span>${c.title}</span></button>`;
+    });
+  });
+  let body = "";
+  ch.sections.forEach(s=>{ body += `<h3>${s.h}</h3>${s.b}`; });
+  screenEl.innerHTML = `
+  <div class="lecture-wrap">
+    <aside class="toc">${toc}</aside>
+    <article class="chapter" style="--c:${CAT_COLOR[ch.cat]}">
+      <div class="cat">${ch.catLabel} / 第${idx+1}章</div>
+      <h2>${ch.title}</h2>
+      <p class="lead">${ch.lead}</p>
+      ${body}
+      <div class="chapter-nav">
+        <button class="btn" ${idx===0?'disabled':''} onclick="renderLecture(${idx-1})">← 前の章</button>
+        ${idx<LECTURES.length-1
+          ? `<button class="btn primary" onclick="renderLecture(${idx+1})">次の章 →</button>`
+          : `<button class="btn accent" onclick="go('quiz')">クイズで腕試し →</button>`}
+      </div>
+    </article>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+/* ---------- クイズ ---------- */
+function shuffle(a){
+  const arr=a.slice();
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+function renderQuizStart(){
+  setNav("quiz");
+  screenEl.innerHTML = `
+  <div class="quiz-shell">
+    <div class="result">
+      <div style="font-size:.75rem;letter-spacing:.25em;color:var(--ink-soft);font-weight:700">QUIZ</div>
+      <h2 style="margin:6px 0 10px">実力テスト 10問</h2>
+      <p class="msg">全${QUESTIONS.length}問の問題バンクから、テクノロジ・マネジメント・ストラテジ・科目Bを横断してランダムに10問出題します。<br>1問ごとに正誤と解説を表示します。</p>
+      <button class="btn accent" onclick="startQuiz()">クイズを開始する</button>
+    </div>
+  </div>`;
+}
+function startQuiz(){
+  const items = shuffle(QUESTIONS).slice(0,10).map(q=>{
+    const order = shuffle([0,1,2,3]);
+    return {q, order};                       // order[i] = 表示i番目に置く元の選択肢添字
+  });
+  quiz = {items, index:0, answers:[], answered:false};
+  renderQuestion();
+}
+function renderQuestion(){
+  const {items,index} = quiz;
+  const it = items[index];
+  const q = it.q;
+  const chap = LECTURES.find(c=>c.id===q.ch);
+  const chapNo = LECTURES.indexOf(chap)+1;
+  quiz.answered = false;
+  const marks = ["ア","イ","ウ","エ"];
+  let choices = "";
+  it.order.forEach((orig,i)=>{
+    choices += `<button class="choice" id="ch-${i}" onclick="answer(${i})">
+      <span class="mark">${marks[i]}</span><span>${esc(q.c[orig])}</span></button>`;
+  });
+  screenEl.innerHTML = `
+  <div class="quiz-shell">
+    <div class="quiz-head">
+      <span class="qno">問${index+1} / ${items.length}</span>
+      <div class="progress"><i style="width:${(index)/items.length*100}%"></i></div>
+    </div>
+    <div class="q-card">
+      <div class="q-cat">${chap.catLabel} — 第${chapNo}章 ${chap.title}</div>
+      <div class="q-text">${esc(q.q).replace(/\n/g,"<br>")}</div>
+      ${choices}
+      <div id="feedback"></div>
+    </div>
+    <div class="quiz-foot"><button class="btn primary hidden" id="next-btn" onclick="nextQuestion()"></button></div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+function answer(dispIdx){
+  if(quiz.answered) return;
+  quiz.answered = true;
+  const it = quiz.items[quiz.index];
+  const q = it.q;
+  const correctDisp = it.order.indexOf(q.ans);
+  const isCorrect = dispIdx === correctDisp;
+  quiz.answers.push({q, picked:it.order[dispIdx], correct:isCorrect});
+  for(let i=0;i<4;i++){
+    const el = document.getElementById("ch-"+i);
+    el.disabled = true;
+    if(i===correctDisp) el.classList.add("correct");
+    else if(i===dispIdx) el.classList.add("wrong");
+    else el.classList.add("faded");
+  }
+  const marks = ["ア","イ","ウ","エ"];
+  const cxRows = it.order.map((orig,i)=>{
+    const isAns = orig===q.ans;
+    return `<div class="cx-row ${isAns?'ok':''}">
+      <span class="cx-mark">${marks[i]}</span><span class="cx-sign">${isAns?"○":"×"}</span>
+      <span>${esc(q.cx ? q.cx[orig] : (isAns?"正解の選択肢。":""))}</span></div>`;
+  }).join("");
+  document.getElementById("feedback").innerHTML = `
+    <div class="verdict ${isCorrect?'ok':'ng'}">${isCorrect?"○ 正解!":"× 不正解"}</div>
+    <div class="explain"><span class="ex-label">解説</span>${esc(q.ex)}</div>
+    <div class="explain" style="margin-top:8px"><span class="ex-label">選択肢ごとの解説</span>${cxRows}</div>`;
+  const btn = document.getElementById("next-btn");
+  btn.textContent = quiz.index < quiz.items.length-1 ? "次の問題 →" : "結果を見る →";
+  btn.classList.remove("hidden");
+  btn.focus();
+}
+function nextQuestion(){
+  if(quiz.index < quiz.items.length-1){ quiz.index++; renderQuestion(); }
+  else renderResult();
+}
+function renderResult(){
+  const score = quiz.answers.filter(a=>a.correct).length;
+  const total = quiz.items.length;
+  quizHistory.push({score,total,date:new Date()});
+  let grade,msg;
+  if(score>=9){grade="合格圏 — 素晴らしい!";msg="この調子で科目Bのトレース練習に時間を配分しましょう。";}
+  else if(score>=6){grade="あと一歩(本試験の合格ラインは6割)";msg="間違えた分野の章を読み直してから、もう一度挑戦を。";}
+  else{grade="基礎固めから";msg="講義パートを一巡してから再挑戦しましょう。焦らず一分野ずつ。";}
+  let review = "";
+  quiz.answers.forEach((a,i)=>{
+    const chap = LECTURES.find(c=>c.id===a.q.ch);
+    review += `
+    <div class="review-item ${a.correct?'':'wrong'}">
+      <div class="ri-q">問${i+1}. ${esc(a.q.q).split("\n")[0]}</div>
+      ${a.correct
+        ? `<div class="ri-a"><span class="lbl">正解</span>${esc(a.q.c[a.q.ans])}</div>`
+        : `<div class="ri-a"><span class="lbl">あなたの解答</span>${esc(a.q.c[a.picked])}</div>
+           <div class="ri-a"><span class="lbl">正解</span>${esc(a.q.c[a.q.ans])}</div>`}
+      <div class="ri-a"><span class="lbl">復習</span>第${LECTURES.indexOf(chap)+1}章「${chap.title}」
+        <button class="btn" style="padding:2px 12px;font-size:.78rem;margin-left:6px" onclick="renderLecture(${LECTURES.indexOf(chap)})">章を開く</button></div>
+    </div>`;
+  });
+  screenEl.innerHTML = `
+  <div class="quiz-shell">
+    <div class="result">
+      <div class="score">${score}<small> / ${total} 問正解</small></div>
+      <div class="grade">${grade}</div>
+      <div class="msg">${msg}</div>
+      <div class="result-actions">
+        <button class="btn accent" onclick="startQuiz()">もう一度挑戦する</button>
+        <button class="btn" onclick="go('lecture')">講義に戻る</button>
+        <button class="btn" onclick="go('home')">ホームへ</button>
+      </div>
+      <div class="review">
+        <h3>解答の振り返り</h3>
+        ${review}
+      </div>
+    </div>
+  </div>`;
+  window.scrollTo({top:0});
+}
+
+renderHome();
+</script>
+</body>
+</html>
